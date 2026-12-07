@@ -86,22 +86,24 @@ h3{font-size:15px;font-weight:700;margin-bottom:10px}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:1 0 auto;padding:9px 12px;text-align:center;cursor:pointer;border-radius:9px;color:var(--t2);font-size:12px;font-weight:600;white-space:nowrap}
 .tab.on{background:var(--c);color:var(--t);box-shadow:var(--sh)}
-.msgs{max-height:50vh;overflow-y:auto;margin-bottom:10px;padding:8px;background:var(--bg);border-radius:12px;border:1px solid var(--b)}
-.msg{padding:9px 12px;background:var(--c2);border-radius:12px;margin-bottom:6px;max-width:85%;animation:fi .2s}
-.msg.mine{background:rgba(255,214,10,.12);border:1px solid rgba(255,214,10,.2);margin-left:auto}
-.msg .who{font-size:10px;font-weight:700;color:var(--a);margin-bottom:3px}
-.msg p{font-size:14px;word-break:break-word}
-.msg small{color:var(--t3);font-size:9px}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.msg{padding:10px 14px;background:var(--c2);border-radius:16px 16px 16px 4px;max-width:85%;animation:fi .2s;font-size:14px;align-self:flex-start;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.msg.mine{background:var(--a);color:#000;border-radius:16px 16px 4px 16px;margin-left:auto;align-self:flex-end}
+.msg .who{font-size:11px;font-weight:700;color:var(--t2);margin-bottom:3px}
+.msg.mine .who{color:rgba(0,0,0,.5)}
+.msg p{word-break:break-word;line-height:1.4}
+.msg small{font-size:10px;opacity:.6;margin-top:4px;display:block;text-align:right}
 .msg img,.msg video{max-width:100%;border-radius:8px;margin-top:6px;display:block}
 .msg audio{width:100%;margin-top:6px}
 .file-btn{display:inline-flex;align-items:center;gap:6px;background:var(--bg);padding:10px 14px;border-radius:8px;margin-top:6px;font-size:13px;color:var(--t);cursor:pointer;border:1px solid var(--b);font-weight:600}
 .quick-replies{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;scrollbar-width:none}
 .quick-replies::-webkit-scrollbar{display:none}
 .quick-replies button{flex:0 0 auto;padding:8px 12px;font-size:12px;border-radius:15px;background:var(--c2);border:1px solid var(--b);color:var(--t);min-height:auto}
-.cform{display:flex;gap:6px;align-items:center}
-.cform input[type=text]{margin:0;flex:1}
-.cform .icon-btn{background:var(--c2);border:1px solid var(--b);color:var(--t);padding:0;min-height:44px;min-width:44px;border-radius:50%;font-size:18px;display:flex;align-items:center;justify-content:center}
-.cform .icon-btn.rec{background:var(--dn);color:#fff;animation:pulse 1s infinite}
+.cform{display:flex;gap:8px;align-items:center}
+.cform input[type=text]{margin:0;flex:1;padding:12px 16px;border-radius:20px;background:var(--c2);border:none;color:var(--t);font-size:15px}
+.cform .icon-btn{background:transparent;border:none;color:var(--t2);padding:0;min-height:40px;min-width:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.cform .icon-btn:active{background:var(--c2)}
+.cform .icon-btn.rec{color:var(--dn);animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.5}}
 .tw{overflow-x:auto;margin:0 -14px;padding:0 14px}
 table{width:100%;border-collapse:collapse;font-size:12px;min-width:420px}
@@ -157,9 +159,8 @@ th{color:var(--t2);font-size:10px;text-transform:uppercase}
 .attach-preview button{min-height:auto;padding:4px 10px;font-size:11px}
 .rec-bar{background:var(--dn);color:#fff;padding:10px 14px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:10px}
 .theme-btn{background:var(--c2);border:1px solid var(--b);color:var(--t);padding:0;min-height:32px;min-width:32px;border-radius:50%;font-size:15px;display:flex;align-items:center;justify-content:center}
-.profile-head{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.profile-head{display:flex;align-items:center;gap:16px;margin-bottom:14px;flex-direction:column;text-align:center;gap:10px}
 .profile-av{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--a),#ff8a00);color:#000;font-weight:900;font-size:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;overflow:hidden;background-size:cover;background-position:center;position:relative}
-.profile-av .edit-overlay{position:absolute;bottom:0;right:0;background:var(--a);color:#000;width:26px;height:26px;border-radius:50%;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid var(--c)}
 .profile-name{font-size:20px;font-weight:800;margin-bottom:4px}
 .review{background:var(--c2);border-radius:10px;padding:10px 12px;margin-bottom:8px;border-left:3px solid var(--a)}
 .review-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
@@ -169,12 +170,8 @@ th{color:var(--t2);font-size:10px;text-transform:uppercase}
 .update-banner{background:linear-gradient(135deg,rgba(91,140,255,.2),rgba(91,140,255,.08));border:1px solid rgba(91,140,255,.4);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .update-banner .txt{font-size:13px;color:#2563eb;font-weight:600}
 [data-theme="dark"] .update-banner .txt{color:#93b0ff}
-.tg-row{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--t2);margin-bottom:8px}
-.tg-row b{color:var(--t)}
-.tg-row .tgid{font-family:ui-monospace,monospace;color:var(--a);font-weight:700}
-.support-fab{position:fixed;bottom:80px;right:20px;width:60px;height:60px;border-radius:50%;background:var(--c);border:2px solid var(--a);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:500;text-decoration:none;animation:fi .3s;overflow:hidden}
-.support-fab:active{transform:scale(.92)}
-.support-fab img{width:100%;height:100%;object-fit:cover}
+.support-fab{position:fixed;bottom:80px;right:20px;padding:0 20px;height:48px;border-radius:24px;background:var(--c);border:2px solid var(--a);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:500;text-decoration:none;color:var(--a);font-weight:800;font-size:14px;transition:transform .15s}
+.support-fab:active{transform:scale(.95)}
 .typing-ind{color:var(--a);font-size:12px;font-style:italic}
 @keyframes skeletonPulse { 0% { opacity: 0.4; } 50% { opacity: 0.8; } 100% { opacity: 0.4; } }
 .skeleton{background:var(--c2);border-radius:10px;animation:skeletonPulse 1.5s ease-in-out infinite}
@@ -195,11 +192,11 @@ var CFG={apiKey:"AIzaSyBFpwNqfxsYAdAvcaW5HeTelGTtaA_zPbE",authDomain:"ghost-mark
 firebase.initializeApp(CFG);
 var auth=firebase.auth(),DB=firebase.database().ref('gm');
 
-var CATS=['Домашнее задание','Реферат','Курсовая работа','Презентация','Контрольная работа','Эссе / сочинение','Покупка и доставка (еда, напитки, в колледж)','Другое'];
-var HINTS={'Домашнее задание':'Задачи, упражнения. Пример: «Решить 10 задач по линейной алгебре»','Реферат':'Обзор темы, список литературы. Пример: «Реферат на 10 страниц»','Курсовая работа':'Полный текст с планом. Пример: «Курсовая по экономике, 30 страниц»','Презентация':'Слайды с текстом. Пример: «Презентация 15 слайдов»','Контрольная работа':'Решение варианта. Пример: «Контрольная по физике»','Эссе / сочинение':'200–500 слов. Пример: «Сочинение про осень»','Покупка и доставка (еда, напитки, в колледж)':'Купить и привезти. Пример: «Кофе к 3 паре»','Другое':'Опишите своими словами'};
-var TEMPLATES={'Домашнее задание':'Нужно решить: [список задач].\nДедлайн: [дата].\nФормат сдачи: фото / текст / файл.','Реферат':'Тема: [тема].\nОбъём: [страниц].\nТребования: титульный лист, содержание, список литературы.','Курсовая работа':'Тема: [тема].\nОбъём: [страниц].\nПлан работы: [пункты].','Презентация':'Тема: [тема].\nКоличество слайдов: [число].\nСтиль: минимализм / яркий / официальный.','Контрольная работа':'Вариант: [номер].\nЗадачи: [список].\nДедлайн: [дата].','Эссе / сочинение':'Тема: [тема].\nОбъём: [слов].\nСтиль: свободный.','Покупка и доставка (еда, напитки, в колледж)':'Что купить: [список].\nКуда привезти: [адрес].\nКогда: [время].','Другое':'Опишите подробно, что нужно сделать.'};
+var CATS=['Домашнее задание','Реферат','Курсовая работа','Презентация','Эссе / сочинение','Покупка и доставка (еда, напитки, в колледж)','Другое'];
+var HINTS={'Домашнее задание':'Задачи, упражнения. Пример: «Решить 10 задач по линейной алгебре»','Реферат':'Обзор темы, список литературы. Пример: «Реферат на 10 страниц»','Курсовая работа':'Полный текст с планом. Пример: «Курсовая по экономике, 30 страниц»','Презентация':'Слайды с текстом. Пример: «Презентация 15 слайдов»','Эссе / сочинение':'200–500 слов. Пример: «Сочинение про осень»','Покупка и доставка (еда, напитки, в колледж)':'Купить и привезти. Пример: «Кофе к 3 паре»','Другое':'Опишите своими словами'};
+var TEMPLATES={'Домашнее задание':'Нужно решить: [список задач].\nДедлайн: [дата].\nФормат сдачи: фото / текст / файл.','Реферат':'Тема: [тема].\nОбъём: [страниц].\nТребования: титульный лист, содержание, список литературы.','Курсовая работа':'Тема: [тема].\nОбъём: [страниц].\nПлан работы: [пункты].','Презентация':'Тема: [тема].\nКоличество слайдов: [число].\nСтиль: минимализм / яркий / официальный.','Эссе / сочинение':'Тема: [тема].\nОбъём: [слов].\nСтиль: свободный.','Покупка и доставка (еда, напитки, в колледж)':'Что купить: [список].\nКуда привезти: [адрес].\nКогда: [время].','Другое':'Опишите подробно, что нужно сделать.'};
 var OS={open:'Открыт',taken:'В работе',submitted:'Результат отправлен',done:'Выполнен',cancelled:'Отменён',disputed:'Спор'};
-var MAX_PRICE=50000;
+var MAX_PRICE=15000;
 
 var AGREE_TEXT='ПОЛЬЗОВАТЕЛЬСКОЕ СОГЛАШЕНИЕ Ghost Market\n\n1. ОБЩИЕ ПОЛОЖЕНИЯ\nСервис Ghost Market — площадка для размещения и выполнения учебных заданий. Регистрируясь, вы подтверждаете, что вам исполнилось 14 лет и принимаете условия в полном объёме.\n\n2. ОБРАБОТКА ПЕРСОНАЛЬНЫХ ДАННЫХ (152-ФЗ)\n2.1. Вы даёте согласие на обработку: email, имени, IP-адреса, данных об устройстве, истории действий.\n2.2. Цели: идентификация, работа сервиса, предотвращение мошенничества, связь.\n2.3. Данные не передаются третьим лицам кроме случаев, предусмотренных законом.\n\n3. ФИНАНСОВЫЕ ОПЕРАЦИИ\n3.1. Эскроу: средства замораживаются до подтверждения.\n3.2. Комиссия удерживается с каждой успешной сделки.\n3.3. Пользователь сам отвечает за уплату налогов.\n\n4. ЗАПРЕЩЕНО\n4.1. Экзамены, ЕГЭ, ОГЭ, дипломные работы.\n4.2. Мошенничество, обмен вне платформы.\n\n5. ОТВЕТСТВЕННОСТЬ\nПлатформа не отвечает за качество работ пользователей. Споры — через внутренний арбитраж.\n\n6. ОТЗЫВ СОГЛАСИЯ\nСогласие можно отозвать, написав администрации.';
 
@@ -263,12 +260,6 @@ function notify(userId,type,title,body,link,fromId){
       new Notification(title, { body: body, icon: LOGO_URL });
     }
   } catch(e){}
-  
-  var u=D.users[userId];
-  if(u&&u.tgId&&D.settings&&D.settings.tgToken){
-    var tgText='🔔 '+title+'\n\n'+body+'\n\n— Ghost Market';
-    fetch('https://api.telegram.org/bot'+D.settings.tgToken+'/sendMessage?chat_id='+encodeURIComponent(u.tgId)+'&text='+encodeURIComponent(tgText)).catch(function(){});
-  }
 }
 function unreadNotif(){if(!SID||!D.notifs[SID])return 0;var a=D.notifs[SID],c=0;Object.keys(a).forEach(function(k){if(!a[k].read)c++});return c}
 function notifList(){if(!SID||!D.notifs[SID])return[];var a=D.notifs[SID];return Object.keys(a).map(function(k){return a[k]}).sort(function(x,y){return (y.createdAt||0)-(x.createdAt||0)}).slice(0,100)}
@@ -359,14 +350,12 @@ function render(){
 
   var fab='';
   if(route.name==='home'){
-    fab='<a href="https://t.me/ghostmarket_help_bot" target="_blank" class="support-fab" title="Поддержка в Telegram"><img src="'+LOGO_URL+'" alt="Поддержка"></a>';
+    fab='<a href="https://t.me/ghostmarket_help_bot" target="_blank" class="support-fab" title="Поддержка">Поддержка GhostMarket</a>';
   }
 
   document.getElementById('app').innerHTML=hdr+'<div class="wrap">'+body+'</div>'+fab+bNav;
   var m=document.getElementById('cmsgs');if(m)m.scrollTop=m.scrollHeight;
 }
-
-// [ЧАСТЬ 2 НИЖЕ]
 
 // ============ СТРАНИЦЫ ============
 function pgLogin(){return'<div class="auth"><div class="acard"><div class="alogo"><img src="'+LOGO_URL+'"><span>Ghost<span class="mkt">Market</span></span></div><div class="asub">Площадка для учебных заданий</div><div class="card"><h2>Вход</h2><div id="aerr"></div><form onsubmit="doLogin(event)"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Пароль" required><button class="full" type="submit">Войти</button></form><p class="hint" style="text-align:center;margin-top:12px">Нет аккаунта? <a onclick="nav(\'register\')">Зарегистрироваться</a></p></div></div></div>'}
@@ -387,14 +376,18 @@ function pgHome(){
   return'<h1>Заявки</h1><div class="fil"><select id="f-c"><option value="">Все категории</option>'+CATS.map(function(c){return'<option value="'+esc(c)+'"'+(f.cat===c?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><input id="f-mn" type="number" placeholder="Мин ₽" value="'+esc(f.mn||'')+'"><input id="f-mx" type="number" placeholder="Макс ₽" value="'+esc(f.mx||'')+'"><button class="sm" onclick="applyF()">Найти</button></div><div id="lots">'+renderOrders(o)+'</div>';
 }
 function renderOrders(list){
-  if(!list.length)return'<div class="empty"><div class="empty-icon">📭</div>Открытых заявок нет'+(me()?'<br><br><button class="ok sm" onclick="nav(\'create\')">+ Создать</button>':'')+'</div>';
+  if(!list.length)return'<div class="empty"><div class="empty-icon">—</div>Открытых заявок нет'+(me()?'<br><br><button class="ok sm" onclick="nav(\'create\')">+ Создать</button>':'')+'</div>';
   return'<div class="grid">'+list.map(function(o){var c=D.users[o.customerId]||{};return'<div class="item" onclick="nav(\'order\',{id:\''+o.id+'\'})"><div class="cat">'+esc(o.category)+'</div><h3>'+esc(o.title)+'</h3><p>'+esc((o.description||'').slice(0,110))+'</p><div class="meta"><span class="price">'+money(o.price)+'</span><span class="st st-'+o.status+'">'+(OS[o.status]||o.status)+'</span></div><div class="hint" style="margin-top:8px">Автор: '+esc(c.fullName||'—')+'</div></div>'}).join('')+'</div>';
 }
 
 function pgCreate(){
   if(!SID)return pgLogin();
   var u=me();if(!u)return'';
-  return'<div class="card"><h2>Создать заявку</h2><div class="inf">Опишите, что нужно. Другие откликнутся.</div><div id="cerr"></div><form onsubmit="doCreate(event)"><label>Что нужно сделать</label><input name="title" placeholder="Решить контрольную по алгебре" required minlength="3"><label>Категория</label><select name="category" id="cs" onchange="updHint()" required>'+CATS.map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select><div class="hint" id="ch" style="margin-top:-4px;margin-bottom:8px">'+esc(HINTS[CATS[0]])+'</div><button type="button" class="sec sm" onclick="insertTpl()" style="margin-bottom:10px">📝 Вставить шаблон</button><label>Описание</label><textarea name="description" id="desc" rows="5" placeholder="Что именно, сроки" required minlength="10"></textarea><label>Срок сдачи (дедлайн)</label><input type="datetime-local" name="deadline" required><label>Оплата, ₽ (макс. 50000)</label><input name="price" type="number" min="10" max="'+MAX_PRICE+'" step="10" value="300" required><button class="full" type="submit">Создать</button></form></div>';
+  var today = new Date().toISOString().split('T')[0];
+  var nextMonth = new Date(); nextMonth.setDate(nextMonth.getDate() + 30);
+  var maxDate = nextMonth.toISOString().split('T')[0];
+  
+  return'<div class="card"><h2>Создать заявку</h2><div id="cerr"></div><form onsubmit="doCreate(event)"><label>Что нужно сделать</label><input name="title" placeholder="Например: Написать эссе по обществознанию" required minlength="3"><label>Категория</label><select name="category" id="cs" onchange="updHint()" required>'+CATS.map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select><div class="hint" id="ch" style="margin-top:-4px;margin-bottom:8px">'+esc(HINTS[CATS[0]])+'</div><button type="button" class="sec sm" onclick="insertTpl()" style="margin-bottom:10px">📝 Вставить шаблон</button><label>Описание</label><textarea name="description" id="desc" rows="5" placeholder="Опишите детали, требования и формат сдачи" required minlength="10"></textarea><label>Срок сдачи (дедлайн)</label><input type="date" name="deadline" min="'+today+'" max="'+maxDate+'" required><label>Оплата, ₽ (от 50 до 15000)</label><input name="price" type="number" min="50" max="'+MAX_PRICE+'" step="10" value="500" required><button class="full" type="submit" style="margin-top:12px">Создать заявку</button></form></div>';
 }
 window.updHint=function(){var s=document.getElementById('cs').value;document.getElementById('ch').textContent=HINTS[s]||''};
 window.insertTpl=function(){var s=document.getElementById('cs').value;var t=TEMPLATES[s]||'';var d=document.getElementById('desc');d.value=t;d.focus()};
@@ -425,7 +418,7 @@ function pgOrder(p){
 function pgMyOrders(){
   var u=me();if(!u)return pgLogin();
   var list=Object.keys(D.orders).map(function(k){return D.orders[k]}).filter(function(o){return o.customerId===SID||o.executorId===SID}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});
-  if(!list.length)return'<h1>Мои</h1><div class="empty"><div class="empty-icon">📋</div>Заявок нет</div>';
+  if(!list.length)return'<h1>Мои</h1><div class="empty"><div class="empty-icon">—</div>Заявок нет</div>';
   return'<h1>Мои заявки</h1><div class="grid">'+list.map(function(o){var oid=o.customerId===SID?o.executorId:o.customerId;var oth=D.users[oid]||{};var w=oid?('С <a onclick="event.stopPropagation();nav(\'profile\',{uid:\''+oid+'\'})" style="color:var(--in)">'+esc(oth.fullName||'—')+'</a>'):'Пока никого';return'<div class="item" onclick="nav(\'order\',{id:\''+o.id+'\'})"><div class="cat">'+esc(o.category)+'</div><h3>'+esc(o.title)+'</h3><div class="meta"><span class="price">'+money(o.price)+'</span><span class="st st-'+o.status+'">'+(OS[o.status]||o.status)+'</span></div><div class="hint" style="margin-top:6px">'+w+'</div></div>'}).join('')+'</div>';
 }
 
@@ -437,15 +430,10 @@ function pgProfile(p){
   var reviews=Object.keys(D.revs).map(function(k){return D.revs[k]}).filter(function(r){return r.toId===targetId}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});
   var dealsCount=Object.keys(D.orders).map(function(k){return D.orders[k]}).filter(function(o){return o.customerId===targetId||o.executorId===targetId}).length;
   var avStyle=u.avatar?('background-image:url('+u.avatar+');color:transparent'):'';
-  var html='<div class="card"><div class="profile-head"><div class="profile-av" style="'+avStyle+'" '+(isMe?'onclick="pickAvatar()"':'')+'>'+(u.avatar?'':esc(ini(u.fullName)))+(isMe?'<div class="edit-overlay">📷</div>':'')+'</div><div><div class="profile-name">'+esc(u.fullName||'—')+' '+(u.role==='admin'?'<span class="bdg adm">ADMIN</span>':'')+'</div><div class="hint">ID: <span class="pid">'+esc(u.publicId||'')+'</span></div><div style="margin-top:6px">'+stHtml(u.rating,u.ratingCount)+'</div><div class="hint">Сделок: '+dealsCount+' · '+(onl(u)?'<span class="dot on"></span>в сети':'<span class="dot"></span>не в сети')+'</div></div></div>';
+  var html='<div class="card"><div class="profile-head" style="flex-direction:column;text-align:center;gap:10px"><div class="profile-av" style="'+avStyle+'" '+(isMe?'onclick="pickAvatar()"':'')+'>'+(u.avatar?'':esc(ini(u.fullName)))+'</div>'+(isMe?'<button class="sec sm" onclick="pickAvatar()" style="border-radius:20px;font-size:12px">Изменить фото</button>':'')+'<div><div class="profile-name">'+esc(u.fullName||'—')+' '+(u.role==='admin'?'<span class="bdg adm">ADMIN</span>':'')+'</div><div class="hint">ID: <span class="pid">'+esc(u.publicId||'')+'</span></div><div style="margin-top:6px">'+stHtml(u.rating,u.ratingCount)+'</div><div class="hint" style="margin-top:4px">Сделок: '+dealsCount+' · '+(onl(u)?'<span class="dot on"></span>в сети':'<span class="dot"></span>не в сети')+'</div></div></div>';
   if(isMe){
     html+='<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--b)"><h3>Изменить имя</h3><input id="pf-name" value="'+esc(u.fullName||'')+'"><button class="full" onclick="saveProfile()">Сохранить</button></div>';
     html+='<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--b)"><h3>Сменить пароль</h3><input type="password" id="pf-pass" placeholder="Новый пароль (мин. 6)"><button class="sec full" onclick="changePass()">Сменить</button></div>';
-    html+='<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--b)"><h3>🔔 Telegram-уведомления</h3><p class="hint" style="margin-bottom:10px">Получайте уведомления в Telegram, когда вам пишут.</p>';
-    if(u.tgId)html+='<div class="suc" style="margin-bottom:10px">✓ Привязан: <b>'+esc(u.tgId)+'</b></div>';
-    html+='<label>Ваш Telegram ID</label><input id="pf-tg" placeholder="Например: 1915959516" inputmode="numeric" value="'+esc(u.tgId||'')+'"><button class="sec full" onclick="saveTg()">Сохранить ID</button>';
-    html+='<div class="inf" style="margin-top:10px"><b>Как узнать ID?</b><br>1. Откройте <a href="https://t.me/userinfobot" target="_blank">@userinfobot</a><br>2. Нажмите Start<br>3. Скопируйте число после <b>Id:</b></div>';
-    html+='<div class="wrn" style="margin-top:10px"><b>Важно:</b> откройте бота <a href="https://t.me/ghostmarket_help_bot" target="_blank">@ghostmarket_help_bot</a> и нажмите <b>Start</b>.</div></div>';
   }
   html+='</div>';
   html+='<div class="card"><h3>Отзывы ('+reviews.length+')</h3>'+(!reviews.length?'<div class="hint">Пока нет отзывов</div>':reviews.map(function(r){var from=D.users[r.fromId]||{};return'<div class="review"><div class="review-h"><span class="review-name">'+esc(from.fullName||'Аноним')+'</span><span class="stars">'+'★'.repeat(r.stars)+'☆'.repeat(5-r.stars)+'</span></div>'+(r.text?'<div class="review-t">'+esc(r.text)+'</div>':'')+'<div class="review-date">'+dt(r.createdAt)+'</div></div>'}).join(''))+'</div>';
@@ -456,12 +444,11 @@ window.pickAvatar=function(){document.getElementById('av-input').click()};
 window.onAvatarPicked=function(e){var f=e.target.files[0];if(!f)return;if(f.size>500*1024){toast('Картинка >500 КБ','error');return}var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){var cv=document.createElement('canvas');var sz=200;cv.width=sz;cv.height=sz;var ctx=cv.getContext('2d');var m=Math.min(img.width,img.height);var sx=(img.width-m)/2,sy=(img.height-m)/2;ctx.drawImage(img,sx,sy,m,m,0,0,sz,sz);var data=cv.toDataURL('image/jpeg',.7);DB.child('users/'+SID+'/avatar').set(data).then(function(){toast('Аватарка обновлена','success');render()})};img.src=r.result};r.readAsDataURL(f);e.target.value=''};
 window.saveProfile=function(){var v=document.getElementById('pf-name').value.trim();if(!v)return;DB.child('users/'+SID+'/fullName').set(v).then(function(){toast('Сохранено','success');render()})};
 window.changePass=function(){var v=document.getElementById('pf-pass').value;if(v.length<6)return toast('Минимум 6','error');FU.updatePassword(v).then(function(){toast('Пароль изменён','success')}).catch(function(e){toast('Ошибка: '+e.message,'error')})};
-window.saveTg=function(){var v=document.getElementById('pf-tg').value.trim();DB.child('users/'+SID+'/tgId').set(v).then(function(){toast('Telegram ID сохранён','success');render()})};
 
 function pgChats(){
   if(!SID)return pgLogin();
   var chs=Object.keys(D.chats).map(function(k){return D.chats[k]}).filter(function(c){return c.customerId===SID||c.executorId===SID}).sort(function(a,b){return (b.lastAt||0)-(a.lastAt||0)});
-  if(!chs.length)return'<h1>Чаты</h1><div class="empty"><div class="empty-icon">💬</div>Чатов пока нет</div>';
+  if(!chs.length)return'<h1>Чаты</h1><div class="empty"><div class="empty-icon">—</div>Чатов пока нет</div>';
   return'<h1>Чаты</h1>'+chs.map(function(c){var oid=c.customerId===SID?c.executorId:c.customerId;var o=D.users[oid]||{};var un=(c.customerId===SID&&c.cU)||(c.executorId===SID&&c.eU);var avStyle=o.avatar?('background-image:url('+o.avatar+');color:transparent'):'';return'<div class="citem '+(un?'un':'')+'" onclick="nav(\'chat\',{id:\''+c.id+'\'})"><div class="citem-h"><div style="display:flex;align-items:center;gap:10px"><div class="av" style="'+avStyle+'">'+(o.avatar?'':esc(ini(o.fullName)))+'</div><div><div class="citem-n">'+esc(o.fullName||'—')+'</div><div style="font-size:11px;color:var(--t2)"><span class="dot '+(onl(o)?'on':'')+'"></span>'+(onl(o)?'в сети':'не в сети')+'</div></div></div>'+(un?'<span class="bdg new">NEW</span>':'')+'</div><div class="citem-p">'+esc(c.lastMsg||'Нет сообщений')+'</div><div style="font-size:10px;color:var(--t3);margin-top:4px">'+(c.lastAt?dt(c.lastAt):'')+'</div></div>'}).join('');
 }
 
@@ -472,17 +459,19 @@ function pgChat(p){
   if(c.executorId===SID&&c.eU)DB.child('chats/'+p.id+'/eU').set(false);
   var oid=c.customerId===SID?c.executorId:c.customerId;var o=D.users[oid]||{};
   var ms=Object.keys(D.msgs[p.id]||{}).map(function(k){return D.msgs[p.id][k]}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)});
-  var msgsHtml=ms.length?ms.map(function(m){return renderMsg(m)}).join(''):'<div class="empty" style="padding:18px">Нет сообщений</div>';
+  var msgsHtml=ms.length?ms.map(function(m){return renderMsg(m)}).join(''):'<div class="empty" style="padding:18px">Начните диалог первым</div>';
   var avStyle=o.avatar?('background-image:url('+o.avatar+');color:transparent'):'';
   var typ=c.customerId===SID?(c.exTyping&&Date.now()-c.exTyping<6000):(c.custTyping&&Date.now()-c.custTyping<6000);
   var statusText=typ?'<span class="typing-ind">печатает...</span>':(onl(o)?'в сети':'не в сети');
-  return'<div class="card"><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;cursor:pointer" onclick="nav(\'profile\',{uid:\''+oid+'\'})"><div class="av" style="width:44px;height:44px;font-size:15px;'+avStyle+'">'+(o.avatar?'':esc(ini(o.fullName)))+'</div><div style="flex:1"><div style="font-weight:700">'+esc(o.fullName||'—')+' <span class="pid">'+esc(o.publicId||'')+'</span></div><div style="font-size:12px"><span class="dot '+(onl(o)?'on':'')+'"></span>'+statusText+'</div></div></div><div class="msgs" id="cmsgs">'+msgsHtml+'</div><div id="attach-slot"></div><div id="rec-slot"></div><div class="quick-replies"><button type="button" onclick="setQuickReply(\'Привет! Готов взяться\')">Готов взяться</button><button type="button" onclick="setQuickReply(\'Скинь подробности\')">Подробности</button><button type="button" onclick="setQuickReply(\'Сделаю к завтрашнему утру\')">К утру</button><button type="button" onclick="setQuickReply(\'Скинул результат, проверяй\')">Результат</button></div><form class="cform" onsubmit="sendMsg(event,\''+p.id+'\')"><button type="button" class="icon-btn" onclick="pickFile()">📎</button><input type="text" id="cinp" placeholder="Написать..." oninput="typingStart(\''+p.id+'\')"><button type="button" class="icon-btn" id="voice-btn" onclick="toggleVoice()">🎤</button><button type="submit" class="icon-btn" style="background:var(--a);color:#000">→</button></form><input type="file" id="file-input" style="display:none" accept="image/*,application/pdf,.doc,.docx,.txt" onchange="onFilePicked(event)"></div>';
+  
+  return'<div class="card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 140px)"><div style="display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--b);background:var(--c);cursor:pointer" onclick="nav(\'profile\',{uid:\''+oid+'\'})"><div class="av" style="width:42px;height:42px;font-size:15px;'+avStyle+'">'+(o.avatar?'':esc(ini(o.fullName)))+'</div><div style="flex:1"><div style="font-weight:700;font-size:15px">'+esc(o.fullName||'—')+'</div><div style="font-size:12px;color:var(--t2)">'+statusText+'</div></div></div><div class="msgs" id="cmsgs" style="flex:1;max-height:none;border:none;border-radius:0;margin:0;padding:16px;background:var(--bg)">'+msgsHtml+'</div><div id="attach-slot" style="padding:0 14px"></div><div id="rec-slot" style="padding:0 14px"></div><div class="quick-replies" style="padding:10px 14px 0"><button type="button" onclick="setQuickReply(\'Привет! Готов взяться\')">Готов взяться</button><button type="button" onclick="setQuickReply(\'Скинь подробности\')">Подробности</button><button type="button" onclick="setQuickReply(\'Сделаю к завтрашнему утру\')">К утру</button></div><form class="cform" onsubmit="sendMsg(event,\''+p.id+'\')" style="padding:10px 14px 14px;background:var(--c);border-top:1px solid var(--b);margin:0"><button type="button" class="icon-btn" onclick="pickFile()"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg></button><input type="text" id="cinp" placeholder="Сообщение..." oninput="typingStart(\''+p.id+'\')"><button type="button" class="icon-btn" id="voice-btn" onclick="toggleVoice()"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg></button><button type="submit" class="icon-btn" style="background:var(--a);color:#000;border:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button></form><input type="file" id="file-input" style="display:none" accept="image/*,application/pdf,.doc,.docx,.txt" onchange="onFilePicked(event)"></div>';
 }
 window.setQuickReply=function(text){var inp=document.getElementById('cinp');if(inp){inp.value=text;inp.focus();}};
 
 function renderMsg(m){
   var s=D.users[m.senderId]||{};
-  var body='<div class="who">'+esc(s.fullName||'—')+'</div>';
+  var isMine = m.senderId === SID;
+  var body=isMine?'':'<div class="who">'+esc(s.fullName||'—')+'</div>';
   if(m.body)body+='<p>'+esc(m.body)+'</p>';
   if(m.attachment){var at=m.attachment;
     if(at.type==='image')body+='<img src="'+at.data+'">';
@@ -491,7 +480,7 @@ function renderMsg(m){
     else body+='<div class="file-btn" onclick="openFile(\''+m.id+'\',\''+m.chatId+'\')">📄 '+esc(at.name)+' · '+fmtSize(at.size||0)+'</div>';
   }
   body+='<small>'+dt(m.createdAt)+'</small>';
-  return'<div class="msg '+(m.senderId===SID?'mine':'')+'">'+body+'</div>';
+  return'<div class="msg '+(isMine?'mine':'')+'">'+body+'</div>';
 }
 window.openFile=function(msgId,chatId){
   var m=D.msgs[chatId]&&D.msgs[chatId][msgId];
@@ -527,7 +516,7 @@ function pgWallet(p){
   return head+body;
 }
 
-function pgNotifs(){if(!SID)return pgLogin();var list=notifList();if(!list.length)return'<h1>Уведомления</h1><div class="empty"><div class="empty-icon">🔔</div>Уведомлений нет</div>';return'<h1>Уведомления</h1>'+list.map(function(n){return'<div class="notif '+(n.read?'':'un')+'" onclick="readNotif(\''+n.id+'\')"><div class="notif-h"><div class="notif-t">'+esc(n.title)+'</div>'+(n.count>1?'<span class="notif-count">'+n.count+'</span>':(n.read?'':'<div class="notif-dot"></div>'))+'</div><div class="notif-b">'+esc(n.body)+'</div><div class="notif-date">'+dt(n.createdAt)+'</div></div>'}).join('')}
+function pgNotifs(){if(!SID)return pgLogin();var list=notifList();if(!list.length)return'<h1>Уведомления</h1><div class="empty"><div class="empty-icon">—</div>Уведомлений нет</div>';return'<h1>Уведомления</h1>'+list.map(function(n){return'<div class="notif '+(n.read?'':'un')+'" onclick="readNotif(\''+n.id+'\')"><div class="notif-h"><div class="notif-t">'+esc(n.title)+'</div>'+(n.count>1?'<span class="notif-count">'+n.count+'</span>':(n.read?'':'<div class="notif-dot"></div>'))+'</div><div class="notif-b">'+esc(n.body)+'</div><div class="notif-date">'+dt(n.createdAt)+'</div></div>'}).join('')}
 
 function pgAdmin(p){
   var u=me();if(!u||u.role!=='admin')return'<div class="card"><h2>Доступ запрещён</h2></div>';
@@ -549,21 +538,21 @@ function pgAdmin(p){
   if(t==='wds')body=wds.length?wds.map(function(x){var uu=D.users[x.userId]||{};return'<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>'+esc(uu.fullName||'—')+'</b> <span class="pid">'+esc(uu.publicId||'')+'</span></div><span class="st st-'+x.status+'">'+(x.status==='pending'?'В обработке':x.status==='completed'?'Выполнено':'Отклонено')+'</span></div><div style="margin-top:10px"><span class="price">'+money(x.amount)+'</span></div>'+(x.service?'<div class="hint">Способ: '+esc(x.service)+'</div>':'')+'<div class="hint">Реквизиты: <b>'+esc(x.dest)+'</b></div>'+(x.status==='pending'?'<div style="display:flex;gap:6px;margin-top:10px"><button class="sm ok" onclick="adminWd(\''+x.id+'\',\'ok\')">✓ Выполнено</button><button class="sm dgr" onclick="adminWd(\''+x.id+'\',\'no\')">Отклонить</button></div>':'')+'</div>'}).join(''):'<div class="empty">Заявок нет</div>';
   if(t==='disps')body=disps.length?disps.map(function(x){var ord=D.orders[x.orderId]||{},init=D.users[x.initiatorId]||{};return'<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>'+esc(ord.title||'—')+'</b><div class="hint">'+money(ord.price)+'</div></div><span class="st st-'+(x.status==='open'?'disputed':'done')+'">'+(x.status==='open'?'Открыт':'Решён')+'</span></div><div class="wrn" style="margin-top:10px"><b>От '+esc(init.fullName||'—')+':</b> '+esc(x.reason)+'</div>'+(x.status==='open'?'<div style="display:flex;gap:6px;margin-top:10px"><button class="sm dgr" onclick="adminDisp(\''+x.id+'\',\'refund\')">Вернуть</button><button class="sm ok" onclick="adminDisp(\''+x.id+'\',\'payout\')">Выплатить</button></div>':'')+'</div>'}).join(''):'<div class="empty">Споров нет</div>';
   if(t==='orders'){var ords=Object.keys(D.orders).map(function(k){return D.orders[k]}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});body=ords.length?ords.map(function(o){var c=D.users[o.customerId]||{};return'<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>'+esc(o.title)+'</b><div class="hint">'+esc(c.fullName||'—')+' · '+dt(o.createdAt)+'</div></div><span class="st st-'+o.status+'">'+(OS[o.status]||o.status)+'</span></div><div style="margin-top:8px"><span class="price">'+money(o.price)+'</span></div><div style="margin-top:10px"><button class="sm dgr" onclick="adminDelOrder(\''+o.id+'\')">🗑 Удалить</button></div></div>'}).join(''):'<div class="empty">Заявок нет</div>'}
-  if(t==='users')body=users.map(function(arr){var id=arr[0],uu=arr[1];var bal=unl(uu)?'∞':money(uu.balance||0);var avStyle=uu.avatar?('background-image:url('+uu.avatar+');color:transparent'):'';return'<div class="card" style="'+(uu.isNew?'border-color:var(--dn)':'')+'"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px"><div style="display:flex;gap:10px;align-items:center" onclick="nav(\'profile\',{uid:\''+id+'\'})"><div class="av" style="width:38px;height:38px;font-size:13px;'+avStyle+'">'+(uu.avatar?'':esc(ini(uu.fullName)))+'</div><div><div style="font-weight:700;font-size:15px"><span class="dot '+(onl(uu)?'on':'')+'"></span>'+esc(uu.fullName||'—')+' '+(uu.role==='admin'?'<span class="bdg adm">ADMIN</span>':'')+(uu.isNew?' <span class="bdg new">NEW</span>':'')+'</div><div style="font-size:11px;color:var(--t2)">'+esc(uu.email||'')+' · '+(uu.emailVerified?'✓':'⚠')+'</div></div></div></div><div style="font-size:12px;color:var(--t2);line-height:1.7">ID: <span class="pid">'+esc(uu.publicId||'—')+'</span><br>IP: <code style="background:var(--bg);padding:2px 6px;border-radius:5px;font-size:11px">'+esc(uu.ip||'—')+'</code><br>Telegram: '+(uu.tgId?('<b style="color:var(--a)">'+esc(uu.tgId)+'</b>'):'<span style="color:var(--t3)">не привязан</span>')+'<br>Баланс: <b style="color:var(--a)">'+bal+'</b></div><div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="sm ok" onclick="adminQuick(\''+esc(uu.publicId)+'\')">💰 Зачислить</button><button class="sm sec" onclick="copy(\''+esc(uu.publicId)+'\')">📋 ID</button>'+(uu.tgId?'<button class="sm sec" onclick="adminTestTg(\''+id+'\')">📨 Тест ТГ</button>':'')+'<button class="sm '+(uu.blocked?'':'dgr')+'" onclick="adminBlock(\''+id+'\')">'+(uu.blocked?'Разблок.':'Блок.')+'</button></div></div>'}).join('');
-  if(t==='settings'){var s=D.settings||{};body='<div class="card"><h3>Реквизиты для приёма платежей</h3><label>Карта / телефон СБП</label><input id="s-card" value="'+esc(s.cardNumber||'')+'"><label>Получатель</label><input id="s-holder" value="'+esc(s.cardHolder||'')+'"><label>Банк</label><input id="s-bank" value="'+esc(s.bankName||'')+'"><div style="height:1px;background:var(--b);margin:14px 0"></div><h3>Комиссия</h3><label>% с каждой сделки</label><input id="s-comm" type="number" min="0" max="50" value="'+((s.commissionRate||.1)*100).toFixed(0)+'"><div style="height:1px;background:var(--b);margin:14px 0"></div><h3>Лимиты</h3><label>Мин. пополнение, ₽</label><input id="s-md" type="number" value="'+(s.minDeposit||100)+'"><label>Мин. вывод, ₽</label><input id="s-mw" type="number" value="'+(s.minWithdraw||300)+'"><div style="height:1px;background:var(--b);margin:14px 0"></div><h3>Версия приложения</h3><p class="hint" style="margin-bottom:8px">При смене версии у всех появится кнопка «Обновить».</p><input id="s-ver" value="'+esc(s.appVersion||'1.0.0')+'"><div style="height:1px;background:var(--b);margin:14px 0"></div><h3>Telegram-бот</h3><input id="s-tg" placeholder="Токен бота" value="'+esc(s.tgToken||'')+'"><button class="full" style="margin-top:12px" onclick="adminSave()">Сохранить всё</button></div>'}
+  if(t==='users')body=users.map(function(arr){var id=arr[0],uu=arr[1];var bal=unl(uu)?'∞':money(uu.balance||0);var avStyle=uu.avatar?('background-image:url('+uu.avatar+');color:transparent'):'';return'<div class="card" style="'+(uu.isNew?'border-color:var(--dn)':'')+'"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px"><div style="display:flex;gap:10px;align-items:center" onclick="nav(\'profile\',{uid:\''+id+'\'})"><div class="av" style="width:38px;height:38px;font-size:13px;'+avStyle+'">'+(uu.avatar?'':esc(ini(uu.fullName)))+'</div><div><div style="font-weight:700;font-size:15px"><span class="dot '+(onl(uu)?'on':'')+'"></span>'+esc(uu.fullName||'—')+' '+(uu.role==='admin'?'<span class="bdg adm">ADMIN</span>':'')+(uu.isNew?' <span class="bdg new">NEW</span>':'')+'</div><div style="font-size:11px;color:var(--t2)">'+esc(uu.email||'')+' · '+(uu.emailVerified?'✓':'⚠')+'</div></div></div></div><div style="font-size:12px;color:var(--t2);line-height:1.7">ID: <span class="pid">'+esc(uu.publicId||'—')+'</span><br>IP: <code style="background:var(--bg);padding:2px 6px;border-radius:5px;font-size:11px">'+esc(uu.ip||'—')+'</code><br>Баланс: <b style="color:var(--a)">'+bal+'</b></div><div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="sm ok" onclick="adminQuick(\''+esc(uu.publicId)+'\')">💰 Зачислить</button><button class="sm sec" onclick="copy(\''+esc(uu.publicId)+'\')">📋 ID</button><button class="sm '+(uu.blocked?'':'dgr')+'" onclick="adminBlock(\''+id+'\')">'+(uu.blocked?'Разблок.':'Блок.')+'</button></div></div>'}).join('');
+  if(t==='settings'){var s=D.settings||{};body='<div class="card"><h3>Реквизиты для приёма платежей</h3><label>Карта / телефон СБП</label><input id="s-card" value="'+esc(s.cardNumber||'')+'"><label>Получатель</label><input id="s-holder" value="'+esc(s.cardHolder||'')+'"><label>Банк</label><input id="s-bank" value="'+esc(s.bankName||'')+'"><div style="height:1px;background:var(--b);margin:14px 0"></div><h3>Комиссия</h3><label>% с каждой сделки</label><input id="s-comm" type="number" min="0" max="50" value="'+((s.commissionRate||.1)*100).toFixed(0)+'"><div style="height:1px;background:var(--b);margin:14px 0"></div><h3>Лимиты</h3><label>Мин. пополнение, ₽</label><input id="s-md" type="number" value="'+(s.minDeposit||100)+'"><label>Мин. вывод, ₽</label><input id="s-mw" type="number" value="'+(s.minWithdraw||300)+'"><div style="height:1px;background:var(--b);margin:14px 0"></div><h3>Версия приложения</h3><p class="hint" style="margin-bottom:8px">При смене версии у всех появится кнопка «Обновить».</p><input id="s-ver" value="'+esc(s.appVersion||'1.0.0')+'"><button class="full" style="margin-top:12px" onclick="adminSave()">Сохранить всё</button></div>'}
   return hdr+body;
 }
 function stHtml(r,c){if(!c)return'';var f=Math.round(r);return'<span class="stars">'+'★'.repeat(f)+'☆'.repeat(5-f)+'</span> <span style="color:var(--t2);font-size:11px">'+r.toFixed(1)+' ('+c+')</span>'}
 
 // ============ HANDLERS ============
 window.doLogin=function(e){e.preventDefault();var fd=new FormData(e.target);auth.signInWithEmailAndPassword(fd.get('email').trim().toLowerCase(),fd.get('password')).then(function(cred){if(!cred.user.emailVerified){route={name:'verify',params:{}};render()}else toast('Добро пожаловать','success')}).catch(function(err){document.getElementById('aerr').innerHTML='<div class="err">'+err.message+'</div>'})};
-window.doReg=function(e){e.preventDefault();var fd=new FormData(e.target);var email=fd.get('email').trim().toLowerCase();var pw=fd.get('password');var name=fd.get('fullName').trim();if(!fd.get('agree')){document.getElementById('aerr').innerHTML='<div class="err">Нужно принять соглашение</div>';return}if(pw.length<6){document.getElementById('aerr').innerHTML='<div class="err">Пароль короткий</div>';return}auth.createUserWithEmailAndPassword(email,pw).then(function(cred){var uid_=cred.user.uid;var pid=genPid();var isAdmin=(email===ADMIN_EMAIL);var user={id:uid_,publicId:pid,email:email,fullName:name,role:isAdmin?'admin':'user',balance:0,heldBalance:0,totalEarned:0,blocked:false,isUnlimited:isAdmin,ip:'—',deviceId:fp(),lastSeen:Date.now(),rating:0,ratingCount:0,emailVerified:false,isNew:!isAdmin,createdAt:Date.now(),agreedAt:Date.now(),tgId:''};DB.child('users/'+uid_).set(user).then(function(){cred.user.sendEmailVerification().then(function(){toast('Письмо отправлено','success');route={name:'verify',params:{}};render()}).catch(function(err){alert('Ошибка: '+err.message);route={name:'verify',params:{}};render()})})}).catch(function(err){document.getElementById('aerr').innerHTML='<div class="err">'+err.message+'</div>'})};
+window.doReg=function(e){e.preventDefault();var fd=new FormData(e.target);var email=fd.get('email').trim().toLowerCase();var pw=fd.get('password');var name=fd.get('fullName').trim();if(!fd.get('agree')){document.getElementById('aerr').innerHTML='<div class="err">Нужно принять соглашение</div>';return}if(pw.length<6){document.getElementById('aerr').innerHTML='<div class="err">Пароль короткий</div>';return}auth.createUserWithEmailAndPassword(email,pw).then(function(cred){var uid_=cred.user.uid;var pid=genPid();var isAdmin=(email===ADMIN_EMAIL);var user={id:uid_,publicId:pid,email:email,fullName:name,role:isAdmin?'admin':'user',balance:0,heldBalance:0,totalEarned:0,blocked:false,isUnlimited:isAdmin,ip:'—',deviceId:fp(),lastSeen:Date.now(),rating:0,ratingCount:0,emailVerified:false,isNew:!isAdmin,createdAt:Date.now(),agreedAt:Date.now()};DB.child('users/'+uid_).set(user).then(function(){cred.user.sendEmailVerification().then(function(){toast('Письмо отправлено','success');route={name:'verify',params:{}};render()}).catch(function(err){alert('Ошибка: '+err.message);route={name:'verify',params:{}};render()})})}).catch(function(err){document.getElementById('aerr').innerHTML='<div class="err">'+err.message+'</div>'})};
 window.checkVerify=function(){if(!FU){nav('login');return}FU.reload().then(function(){if(FU.emailVerified){DB.child('users/'+FU.uid+'/emailVerified').set(true);toast('Подтверждено!','success');route={name:'home',params:{}};render()}else alert('Почта ещё не подтверждена.')})};
 window.resendVerify=function(){if(!FU)return;FU.sendEmailVerification().then(function(){alert('Отправлено на '+FU.email)}).catch(function(err){alert('Ошибка: '+err.message)})};
 window.logout=function(){auth.signOut().then(function(){SID=null;FU=null;localStorage.removeItem('gm_sid');route={name:'login',params:{}};render()})};
 window.readNotif=function(id){if(!SID)return;var n=D.notifs[SID]&&D.notifs[SID][id];if(!n)return;DB.child('notifs/'+SID+'/'+id).update({read:true,count:0});if(n.link)nav(n.link);else render()};
 window.typingStart=function(chatId){if(!SID)return;var c=D.chats[chatId]||{};var f=c.customerId===SID?'custTyping':'exTyping';if(typingTimer)clearTimeout(typingTimer);DB.child('chats/'+chatId+'/'+f).set(Date.now());typingTimer=setTimeout(function(){DB.child('chats/'+chatId+'/'+f).set(0)},5000)};
-window.doCreate=function(e){e.preventDefault();var fd=new FormData(e.target);var u=me();if(!u)return;var price=Number(fd.get('price'));if(price>MAX_PRICE){document.getElementById('cerr').innerHTML='<div class="err">Максимум '+MAX_PRICE+' ₽</div>';return}var id=uid();DB.child('orders/'+id).set({id:id,customerId:u.id,executorId:null,title:fd.get('title').trim(),category:fd.get('category'),description:fd.get('description').trim(),deadline:new Date(fd.get('deadline')).getTime(),price:price,commissionRate:(D.settings&&D.settings.commissionRate)||0.1,status:'open',resultText:null,createdAt:Date.now(),updatedAt:Date.now()}).then(function(){toast('Создано','success');nav('order',{id:id})})};
+window.doCreate=function(e){e.preventDefault();var fd=new FormData(e.target);var u=me();if(!u)return;var price=Number(fd.get('price'));if(price>MAX_PRICE){document.getElementById('cerr').innerHTML='<div class="err">Максимум '+MAX_PRICE+' ₽</div>';return}if(price<50){document.getElementById('cerr').innerHTML='<div class="err">Минимум 50 ₽</div>';return}var id=uid();DB.child('orders/'+id).set({id:id,customerId:u.id,executorId:null,title:fd.get('title').trim(),category:fd.get('category'),description:fd.get('description').trim(),deadline:new Date(fd.get('deadline')).getTime(),price:price,commissionRate:(D.settings&&D.settings.commissionRate)||0.1,status:'open',resultText:null,createdAt:Date.now(),updatedAt:Date.now()}).then(function(){toast('Создано','success');nav('order',{id:id})})};
 window.doRespond=function(orderId){var u=me();if(!u)return;var o=D.orders[orderId];if(!o)return;var msg=document.getElementById('resp-msg').value.trim();var price=Number(document.getElementById('resp-price').value)||o.price;if(!msg){toast('Напишите','error');return}if(o.customerId===u.id){toast('Ваша заявка','error');return}var chatId=uid();DB.child('chats/'+chatId).set({id:chatId,orderId:orderId,customerId:o.customerId,executorId:u.id,lastAt:Date.now(),lastMsg:msg.slice(0,60),respPrice:price}).then(function(){var mid=uid();DB.child('msgs/'+chatId+'/'+mid).set({id:mid,chatId:chatId,senderId:u.id,body:msg,createdAt:Date.now()});notify(o.customerId,'resp','Новый отклик',u.fullName+' откликнулся на «'+o.title+'»','myorders',u.id);toast('Отправлено','success');render()})};
 window.chooseExec=function(orderId,execId){var u=me();if(!u)return;var o=D.orders[orderId];if(!o||o.customerId!==u.id)return;if(!confirm('Выбрать исполнителя?'))return;DB.child('orders/'+orderId).update({executorId:execId,status:'taken',updatedAt:Date.now()}).then(function(){notify(execId,'chosen','Вас выбрали','По заявке «'+o.title+'»','myorders',u.id);toast('Выбран','success');render()})};
 window.submitResult=function(orderId){var u=me();if(!u)return;var o=D.orders[orderId];if(!o||o.executorId!==u.id)return;var t=document.getElementById('res-t').value.trim();if(!t){toast('Введите результат','error');return}DB.child('orders/'+orderId).update({resultText:t,status:'submitted',updatedAt:Date.now()}).then(function(){notify(o.customerId,'result','Результат','Проверьте работу','myorders',u.id);toast('Отправлено','success');render()})};
@@ -605,8 +594,8 @@ window.onFilePicked=function(e){
   e.target.value='';
 };
 window.cancelAttach=function(){pendingFile=null;var s=document.getElementById('attach-slot');if(s)s.innerHTML=''};
-window.toggleVoice=function(){var btn=document.getElementById('voice-btn');if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();return}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('Микрофон недоступен');return}navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){mediaChunks=[];mediaRec=new MediaRecorder(stream);mediaRec.ondataavailable=function(e){if(e.data.size>0)mediaChunks.push(e.data)};mediaRec.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});var blob=new Blob(mediaChunks,{type:'audio/webm'});if(blob.size>1024*1024){toast('Слишком длинное','error');clearRec();return}var r=new FileReader();r.onload=function(){pendingFile={type:'voice',name:'Голосовое',size:blob.size,data:r.result};var s=document.getElementById('attach-slot');s.innerHTML='<div class="attach-preview"><span>🎤 Голосовое · '+fmtSize(blob.size)+'</span><button type="button" class="dgr" onclick="cancelAttach()">×</button></div>';clearRec()};r.readAsDataURL(blob)};mediaRec.start();btn.classList.add('rec');btn.textContent='■';recStart=Date.now();recTimer=setInterval(function(){var sec=Math.floor((Date.now()-recStart)/1000);var s=document.getElementById('rec-slot');s.innerHTML='<div class="rec-bar"><span>🔴 '+sec+' сек</span><button type="button" class="sm dgr" onclick="toggleVoice()">Стоп</button></div>';if(sec>=30)toggleVoice()},500)}).catch(function(err){alert('Нет доступа: '+err.message)})};
-function clearRec(){var b=document.getElementById('voice-btn');if(b){b.classList.remove('rec');b.textContent='🎤'}var s=document.getElementById('rec-slot');if(s)s.innerHTML='';if(recTimer){clearInterval(recTimer);recTimer=null}}
+window.toggleVoice=function(){var btn=document.getElementById('voice-btn');if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();return}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('Микрофон недоступен');return}navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){mediaChunks=[];mediaRec=new MediaRecorder(stream);mediaRec.ondataavailable=function(e){if(e.data.size>0)mediaChunks.push(e.data)};mediaRec.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});var blob=new Blob(mediaChunks,{type:'audio/webm'});if(blob.size>1024*1024){toast('Слишком длинное','error');clearRec();return}var r=new FileReader();r.onload=function(){pendingFile={type:'voice',name:'Голосовое',size:blob.size,data:r.result};var s=document.getElementById('attach-slot');s.innerHTML='<div class="attach-preview"><span>🎤 Голосовое · '+fmtSize(blob.size)+'</span><button type="button" class="dgr" onclick="cancelAttach()">×</button></div>';clearRec()};r.readAsDataURL(blob)};mediaRec.start();btn.classList.add('rec');btn.style.color='var(--dn)';recStart=Date.now();recTimer=setInterval(function(){var sec=Math.floor((Date.now()-recStart)/1000);var s=document.getElementById('rec-slot');s.innerHTML='<div class="rec-bar"><span>🔴 '+sec+' сек</span><button type="button" class="sm dgr" onclick="toggleVoice()">Стоп</button></div>';if(sec>=30)toggleVoice()},500)}).catch(function(err){alert('Нет доступа: '+err.message)})};
+function clearRec(){var b=document.getElementById('voice-btn');if(b){b.classList.remove('rec');b.style.color='';}var s=document.getElementById('rec-slot');if(s)s.innerHTML='';if(recTimer){clearInterval(recTimer);recTimer=null}}
 window.doDep=function(){var u=me();if(!u)return;var amt=Number(document.getElementById('dep-a').value);var cmt=document.getElementById('dep-c').value.trim();if(!amt||amt<10){toast('Минимум 10 ₽','error');return}var id=uid();DB.child('deps/'+id).set({id:id,userId:SID,publicId:u.publicId,amount:amt,comment:cmt,status:'pending',createdAt:Date.now()}).then(function(){toast('Заявка отправлена');nav('wallet',{tab:'dep'})})};
 window.doWd=function(){var u=me();if(!u)return;var amt=Number(document.getElementById('wd-a').value);var svc=document.getElementById('wd-s').value;var dst=document.getElementById('wd-d').value.trim();var mw=(D.settings&&D.settings.minWithdraw)||300;if(!amt||amt<mw){toast('Минимум '+money(mw),'error');return}if(amt>(u.balance||0)){toast('Недостаточно','error');return}if(dst.length<5){toast('Укажите реквизиты','error');return}var id=uid();DB.child('users/'+SID).update({balance:(u.balance||0)-amt}).then(function(){DB.child('wds/'+id).set({id:id,userId:SID,publicId:u.publicId,amount:amt,service:svc,dest:dst,status:'pending',createdAt:Date.now()});var t=uid();DB.child('txs/'+t).set({id:t,userId:SID,type:'withdrawal',amount:-amt,balanceAfter:(u.balance||0)-amt,createdAt:Date.now()});toast('Заявка создана');nav('wallet',{tab:'wd'})})};
 window.adminCredit=function(){var pid=document.getElementById('mc-i').value.trim();var amt=Number(document.getElementById('mc-a').value);var el=document.getElementById('mcr');if(!pid){el.innerHTML='<div class="err">Введите ID</div>';return}if(!amt||amt<=0){el.innerHTML='<div class="err">Введите сумму</div>';return}var res=uByPid(pid);if(!res){el.innerHTML='<div class="err">ID не найден</div>';return}var userId=res[0],uu=res[1];var nb=(uu.balance||0)+amt;DB.child('users/'+userId+'/balance').set(nb).then(function(){var t=uid();DB.child('txs/'+t).set({id:t,userId:userId,type:'deposit',amount:amt,balanceAfter:nb,createdAt:Date.now()});notify(userId,'credit','Баланс пополнен','Зачислено '+money(amt),'wallet');el.innerHTML='<div class="suc">✓ Зачислено '+money(amt)+' для <b>'+esc(uu.fullName)+'</b></div>';document.getElementById('mc-i').value=''})};
@@ -616,8 +605,7 @@ window.adminWd=function(id,act){var w=D.wds[id];if(!w||w.status!=='pending')retu
 window.adminDisp=function(id,res){var d=D.disps[id];if(!d||d.status!=='open')return;var o=D.orders[d.orderId];if(!o)return;if(res==='refund'){refund(d.orderId);DB.child('orders/'+d.orderId+'/status').set('cancelled')}else{payout(d.orderId);DB.child('orders/'+d.orderId+'/status').set('done')}DB.child('disps/'+id).update({status:'resolved',resolution:res}).then(function(){toast('Решён');render()})};
 window.adminBlock=function(id){var uu=D.users[id];if(!uu)return;DB.child('users/'+id+'/blocked').set(!uu.blocked).then(function(){toast(uu.blocked?'Разблокирован':'Заблокирован','success');render()})};
 window.adminDelOrder=function(orderId){var o=D.orders[orderId];if(!o){toast('Не найдено','error');return}if(!confirm('Удалить заявку «'+o.title+'»?'))return;DB.child('orders/'+orderId).remove().then(function(){toast('Удалено','success');render()})};
-window.adminTestTg=function(userId){var uu=D.users[userId];if(!uu||!uu.tgId){toast('Нет Telegram ID','error');return}if(!D.settings||!D.settings.tgToken){toast('Токен не настроен','error');return}fetch('https://api.telegram.org/bot'+D.settings.tgToken+'/sendMessage?chat_id='+encodeURIComponent(uu.tgId)+'&text='+encodeURIComponent('🔔 Тест от Ghost Market\n\nЕсли видите — всё работает!')).then(function(r){return r.json()}).then(function(d){if(d.ok)toast('Отправлено ✓','success');else toast('Ошибка: '+(d.description||''),'error')}).catch(function(){toast('Ошибка сети','error')})};
-window.adminSave=function(){var upd={cardNumber:document.getElementById('s-card').value.trim(),cardHolder:document.getElementById('s-holder').value.trim(),bankName:document.getElementById('s-bank').value.trim(),commissionRate:Number(document.getElementById('s-comm').value)/100,minDeposit:Number(document.getElementById('s-md').value)||100,minWithdraw:Number(document.getElementById('s-mw').value)||300,appVersion:document.getElementById('s-ver').value.trim()||'1.0.0',tgToken:document.getElementById('s-tg').value.trim()};DB.child('settings').update(upd).then(function(){toast('Сохранено','success')})};
+window.adminSave=function(){var upd={cardNumber:document.getElementById('s-card').value.trim(),cardHolder:document.getElementById('s-holder').value.trim(),bankName:document.getElementById('s-bank').value.trim(),commissionRate:Number(document.getElementById('s-comm').value)/100,minDeposit:Number(document.getElementById('s-md').value)||100,minWithdraw:Number(document.getElementById('s-mw').value)||300,appVersion:document.getElementById('s-ver').value.trim()||'1.0.0'};DB.child('settings').update(upd).then(function(){toast('Сохранено','success')})};
 window.applyF=function(){var cat=document.getElementById('f-c').value;var mn=document.getElementById('f-mn').value;var mx=document.getElementById('f-mx').value;nav('home',{cat:cat||null,mn:mn||null,mx:mx||null})};
 
 render();
@@ -658,7 +646,6 @@ function clean(){
     var u=D.users[k];
     u.publicId=/^\d{1,12}$/.test(String(u.publicId))?String(u.publicId):'';
     if(u.avatar&&!chk('img','a'+k,u.avatar))u.avatar='';
-    if(u.tgId&&!/^-?\d{1,20}$/.test(String(u.tgId)))u.tgId='';
     u.balance=num(u.balance,-1e9,1e9);u.heldBalance=num(u.heldBalance,0,1e9);u.totalEarned=num(u.totalEarned,0,1e9);
     u.rating=num(u.rating,0,5);u.ratingCount=Math.floor(num(u.ratingCount,0,1e7));u.lastSeen=Number(u.lastSeen)||0;
     u.role=u.role==='admin'?'admin':'user';u.blocked=u.blocked===true;
@@ -689,302 +676,22 @@ function clean(){
       if(!ID_RE.test(String(m.senderId)))m.senderId='';
       var at=m.attachment;
       if(at){
-        var good=at.type==='image'?chk('img',k,at.data):(at.type==='voice'||at.type==='circle')?chk('aud',k,at.data):chk('file',k,at.data);
-        if(!good)delete m.attachment;else{at.name=String(at.name||'file').slice(0,100);at.size=Number(at.size)||0}
+        var good = (at.type==='image') ? chk('img',k,at.data) : chk('aud',k,at.data);
+        if(!good) delete m.attachment;
       }
     });
   });
-  var s=D.settings;
-  if(s){if(typeof s.commissionRate!=='number'||s.commissionRate<0||s.commissionRate>.5)s.commissionRate=0.1;delete s.tgToken}
 }
 
-/* ---------- 2. Подписка на данные: только после входа, без потери ввода ---------- */
-DB.off('value');
-var listening=false,loaded=false,lastKey='';
-function rk(){return route.name+JSON.stringify(route.params||{})}
-window.chatMsgsHtml=function(id){
-  var ms=Object.keys(D.msgs[id]||{}).map(function(k){return D.msgs[id][k]}).sort(function(a,b){return a.createdAt-b.createdAt});
-  return ms.length?ms.map(renderMsg).join(''):'<div class="empty" style="padding:18px">Нет сообщений</div>';
-};
-function softRender(){
-  var a=document.activeElement,busy=(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||(mediaRec&&mediaRec.state==='recording');
-  if(busy&&rk()===lastKey){
-    if(route.name==='chat'){
-      var m=document.getElementById('cmsgs'),c=D.chats[route.params.id];
-      if(m){var bottom=m.scrollHeight-m.scrollTop-m.clientHeight<80;m.innerHTML=chatMsgsHtml(route.params.id);if(bottom)m.scrollTop=m.scrollHeight}
-      if(c){
-        if(c.customerId===SID&&c.cU)DB.child('chats/'+c.id+'/cU').set(false);
-        if(c.executorId===SID&&c.eU)DB.child('chats/'+c.id+'/eU').set(false);
-      }
-    }
-    return;
-  }
-  var y=window.scrollY;render();window.scrollTo(0,y);
-}
-function onData(s){
-  var v=s.val()||{};
-  D={users:v.users||{},orders:v.orders||{},chats:v.chats||{},msgs:v.msgs||{},txs:v.txs||{},deps:v.deps||{},wds:v.wds||{},disps:v.disps||{},revs:v.revs||{},notifs:v.notifs||{},settings:v.settings||{}};
-  try{clean()}catch(e){console.error('clean',e)}
-  loaded=true;
-  var u=D.users[SID];
-  if(u&&u.blocked){alert('Аккаунт заблокирован администратором');auth.signOut();return}
-  softRender();
-}
-auth.onAuthStateChanged(function(u){
-  if(u&&!listening){listening=true;DB.on('value',onData,function(err){listening=false;toast('Нет доступа к данным: '+err.code,'error')})}
-  if(!u){DB.off('value',onData);listening=false;loaded=false;D={users:{},orders:{},chats:{},msgs:{},txs:{},deps:{},wds:{},disps:{},revs:{},notifs:{},settings:{}}}
+// Автоматическая очистка базы при каждом обновлении данных
+DB.on('value', function(s){
+  var v = s.val() || {};
+  D = {users: v.users||{}, orders: v.orders||{}, chats: v.chats||{}, msgs: v.msgs||{}, txs: v.txs||{}, deps: v.deps||{}, wds: v.wds||{}, disps: v.disps||{}, revs: v.revs||{}, notifs: v.notifs||{}, settings: v.settings||{}};
+  try { clean(); } catch(e) { console.error('Clean error', e); }
+  render();
 });
 
-var _render=render;
-render=function(){
-  var k=rk();if(k!==lastKey)pendingFile=null;
-  _render();lastKey=k;decorate();
-};
-function decorate(){
-  var u=me(),chip=document.querySelector('.chip');
-  if(u&&chip&&!document.getElementById('hdr-w')){
-    var n=unreadNotif();
-    chip.insertAdjacentHTML('afterbegin','<button id="hdr-w" class="theme-btn" onclick="nav(\'wallet\')" title="Кошелёк">💰</button><button class="theme-btn" onclick="nav(\'notifs\')" title="Уведомления" style="position:relative">🔔'+(n?'<span style="position:absolute;top:-5px;right:-5px;background:var(--dn);color:#fff;font-size:9px;padding:1px 5px;border-radius:8px;font-weight:700">'+n+'</span>':'')+'</button>');
-  }
-  var slot=document.getElementById('attach-slot');
-  if(slot&&pendingFile&&!slot.innerHTML)slot.innerHTML='<div class="attach-preview"><span>📎 '+esc(pendingFile.name)+' · '+fmtSize(pendingFile.size)+'</span><button type="button" class="dgr" onclick="cancelAttach()">×</button></div>';
-}
-setInterval(function(){if(SID&&document.visibilityState==='visible')DB.child('users/'+SID+'/lastSeen').set(Date.now())},120000);
-
-var lastTyp=0;
-window.typingStart=function(chatId){
-  if(!SID||Date.now()-lastTyp<3000)return;lastTyp=Date.now();
-  var c=D.chats[chatId]||{},f=c.customerId===SID?'custTyping':'exTyping';
-  DB.child('chats/'+chatId+'/'+f).set(Date.now());
-  clearTimeout(typingTimer);typingTimer=setTimeout(function(){DB.child('chats/'+chatId+'/'+f).set(0)},5000);
-};
-
-/* ---------- 3. Деньги: эскроу, транзакции, защита от двойных кликов ---------- */
-function tx(userId,orderId,type,amount){var t=uid();DB.child('txs/'+t).set({id:t,userId:userId,orderId:orderId||null,type:type,amount:amount,createdAt:Date.now()})}
-function addBal(userId,d,earned,heldD){
-  return DB.child('users/'+userId).transaction(function(x){
-    if(!x)return x;
-    x.balance=+((x.balance||0)+d).toFixed(2);
-    if(earned)x.totalEarned=+((x.totalEarned||0)+earned).toFixed(2);
-    if(heldD)x.heldBalance=Math.max(0,+((x.heldBalance||0)+heldD).toFixed(2));
-    return x;
-  });
-}
-function claim(path,from,to){return DB.child(path).transaction(function(s){return s===from?to:undefined})}
-
-hold=function(userId,oid,amt){
-  var u=D.users[userId];if(!u)return Promise.resolve(false);
-  if(unl(u)){tx(userId,oid,'hold',-amt);return Promise.resolve(true)}
-  var ok=false;
-  return DB.child('users/'+userId).transaction(function(x){
-    ok=false;if(!x||(x.balance||0)<amt)return;
-    x.balance=+(x.balance-amt).toFixed(2);x.heldBalance=+((x.heldBalance||0)+amt).toFixed(2);ok=true;return x;
-  }).then(function(r){if(r.committed&&ok){tx(userId,oid,'hold',-amt);return true}return false});
-};
-payout=function(orderId){
-  var o=D.orders[orderId];if(!o||!o.executorId)return;
-  var c=D.users[o.customerId],e=D.users[o.executorId];if(!c||!e)return;
-  var pay=+(o.price*(1-o.commissionRate)).toFixed(2),com=+(o.price*o.commissionRate).toFixed(2);
-  if(!unl(c))addBal(c.id,0,0,-o.price);
-  if(!unl(e))addBal(e.id,pay,pay);
-  tx(e.id,orderId,'payout',pay);tx(c.id,orderId,'commission',-com);
-  notify(e.id,'payout','Заказ выполнен','Зачислено '+money(pay),'wallet');
-};
-refund=function(orderId){
-  var o=D.orders[orderId];if(!o||!o.held)return;
-  var u=D.users[o.customerId];if(!u)return;
-  if(!unl(u))addBal(u.id,o.price,0,-o.price);
-  tx(u.id,orderId,'refund',o.price);notify(u.id,'refund','Возврат','Возвращено '+money(o.price),'wallet');
-};
-function payNow(orderId){
-  var o=D.orders[orderId];if(!o)return Promise.resolve(false);
-  var c=D.users[o.customerId];
-  var p=(o.held||unl(c))?Promise.resolve(true):hold(o.customerId,orderId,o.price);
-  return p.then(function(ok){if(ok)payout(orderId);return ok});
-}
-
-window.doCreate=function(e){
-  e.preventDefault();var fd=new FormData(e.target),u=me();if(!u)return;
-  var price=Math.round(Number(fd.get('price'))),dl=new Date(fd.get('deadline')).getTime(),er=document.getElementById('cerr');
-  if(!(price>=10&&price<=MAX_PRICE)){er.innerHTML='<div class="err">Сумма от 10 до '+MAX_PRICE+' ₽</div>';return}
-  if(!(dl>Date.now())){er.innerHTML='<div class="err">Срок должен быть в будущем</div>';return}
-  if(!unl(u)&&(u.balance||0)<price){er.innerHTML='<div class="err">Недостаточно средств: нужно '+money(price)+'. <a onclick="nav(\'wallet\',{tab:\'dep\'})">Пополнить</a></div>';return}
-  var rate=(D.settings&&typeof D.settings.commissionRate==='number')?D.settings.commissionRate:0.1,id=uid();
-  DB.child('orders/'+id).set({id:id,customerId:u.id,executorId:null,title:fd.get('title').trim(),category:fd.get('category'),description:fd.get('description').trim(),deadline:dl,price:price,commissionRate:rate,held:false,status:'open',resultText:null,createdAt:Date.now(),updatedAt:Date.now()})
-    .then(function(){toast('Создано','success');nav('order',{id:id})});
-};
-window.doRespond=function(orderId){
-  var u=me(),o=D.orders[orderId];if(!u||!o||o.status!=='open'||o.customerId===SID)return;
-  var msg=document.getElementById('resp-msg').value.trim().slice(0,500),price=Math.round(Number(document.getElementById('resp-price').value))||o.price;
-  if(!msg)return toast('Напишите сообщение','error');
-  if(price<10||price>MAX_PRICE)return toast('Цена от 10 до '+MAX_PRICE,'error');
-  var dup=Object.keys(D.chats).some(function(k){var c=D.chats[k];return c.orderId===orderId&&c.executorId===SID});
-  if(dup)return toast('Вы уже откликались','error');
-  var chatId=uid(),mid=uid(),now=Date.now(),up={};
-  up['chats/'+chatId]={id:chatId,orderId:orderId,customerId:o.customerId,executorId:SID,lastAt:now,lastMsg:msg.slice(0,60),respPrice:price,cU:true};
-  up['msgs/'+chatId+'/'+mid]={id:mid,chatId:chatId,senderId:SID,body:msg,createdAt:now};
-  DB.update(up).then(function(){notify(o.customerId,'resp','Новый отклик',u.fullName+' откликнулся на «'+o.title+'»','myorders',SID);toast('Отправлено','success');render()});
-};
-window.chooseExec=function(orderId,execId){
-  var o=D.orders[orderId],cu=me();if(!o||!cu||o.customerId!==SID||o.status!=='open'||!ID_RE.test(execId))return;
-  var ch=Object.keys(D.chats).map(function(k){return D.chats[k]}).find(function(c){return c.orderId===orderId&&c.executorId===execId});
-  if(!ch)return;
-  var price=Math.min(MAX_PRICE,Math.max(10,Number(ch.respPrice)||o.price));
-  if(!confirm('Выбрать исполнителя за '+money(price)+'? Сумма будет заморожена на вашем балансе.'))return;
-  if(!unl(cu)&&(cu.balance||0)<price){toast('Недостаточно средств, пополните кошелёк','error');nav('wallet',{tab:'dep'});return}
-  DB.child('orders/'+orderId).transaction(function(x){
-    if(x&&x.status==='open'){x.status='taken';x.executorId=execId;x.price=price;x.updatedAt=Date.now();return x}
-  }).then(function(r){
-    if(!r.committed)return;
-    hold(SID,orderId,price).then(function(ok){
-      if(!ok){DB.child('orders/'+orderId).update({status:'open',executorId:null,price:o.price});toast('Не удалось заморозить средства','error');return}
-      DB.child('orders/'+orderId+'/held').set(true);
-      notify(execId,'chosen','Вас выбрали','По заявке «'+o.title+'»','myorders',SID);toast('Исполнитель выбран','success');
-    });
-  });
-};
-window.confirmDone=function(orderId){
-  var o=D.orders[orderId];if(!o||o.customerId!==SID||o.status!=='submitted')return;
-  if(!confirm('Подтвердить и выплатить '+money(o.price*(1-o.commissionRate))+' исполнителю?'))return;
-  claim('orders/'+orderId+'/status','submitted','done').then(function(r){
-    if(!r.committed)return;
-    DB.child('orders/'+orderId+'/updatedAt').set(Date.now());
-    payNow(orderId).then(function(ok){
-      if(ok)toast('Выплачено','success');
-      else{DB.child('orders/'+orderId+'/status').set('submitted');toast('Недостаточно средств на балансе','error')}
-    });
-  });
-};
-window.cancelOrder=function(orderId){
-  var o=D.orders[orderId];if(!o||o.customerId!==SID||(o.status!=='open'&&o.status!=='taken'))return;
-  if(!confirm('Отменить заявку?'))return;
-  DB.child('orders/'+orderId).transaction(function(x){
-    if(x&&(x.status==='open'||x.status==='taken')){x.status='cancelled';x.updatedAt=Date.now();return x}
-  }).then(function(r){
-    if(!r.committed)return;
-    refund(orderId);
-    if(o.executorId)notify(o.executorId,'cancel','Заявка отменена','«'+o.title+'»','myorders',SID);
-    toast('Отменено');render();
-  });
-};
-window.adminDisp=function(id,res){
-  var d=D.disps[id],o=d&&D.orders[d.orderId];if(!d||!o||d.status!=='open'||!isAdm())return;
-  claim('disps/'+id+'/status','open','resolved').then(function(r){
-    if(!r.committed)return;
-    DB.child('disps/'+id+'/resolution').set(res);
-    if(res==='refund'){refund(d.orderId);DB.child('orders/'+d.orderId+'/status').set('cancelled');toast('Решён')}
-    else payNow(d.orderId).then(function(ok){
-      if(ok){DB.child('orders/'+d.orderId+'/status').set('done');toast('Решён')}
-      else{DB.child('disps/'+id+'/status').set('open');toast('У заказчика недостаточно средств','error')}
-    });
-  });
-};
-window.adminDep=function(id,act){
-  var d=D.deps[id];if(!d||d.status!=='pending'||!isAdm())return;
-  claim('deps/'+id+'/status','pending',act==='ok'?'approved':'rejected').then(function(r){
-    if(!r.committed)return;
-    if(act==='ok'){addBal(d.userId,d.amount);tx(d.userId,null,'deposit',d.amount);notify(d.userId,'dep','Пополнение','Зачислено '+money(d.amount),'wallet')}
-    toast(act==='ok'?'Зачислено':'Отклонено');
-  });
-};
-window.adminWd=function(id,act){
-  var w=D.wds[id];if(!w||w.status!=='pending'||!isAdm())return;
-  claim('wds/'+id+'/status','pending',act==='ok'?'completed':'rejected').then(function(r){
-    if(!r.committed)return;
-    if(act==='ok')notify(w.userId,'wd','Вывод выполнен','Заявка на '+money(w.amount),'wallet');
-    else{addBal(w.userId,w.amount);tx(w.userId,null,'refund',w.amount)}
-    toast(act==='ok'?'Готово':'Возвращено');
-  });
-};
-window.doWd=function(){
-  var u=me();if(!u)return;
-  var amt=Number(document.getElementById('wd-a').value),svc=document.getElementById('wd-s').value,dst=document.getElementById('wd-d').value.trim();
-  var mw=(D.settings&&D.settings.minWithdraw)||300;
-  if(!amt||amt<mw)return toast('Минимум '+money(mw),'error');
-  if(dst.length<5)return toast('Укажите реквизиты','error');
-  var ok=false;
-  DB.child('users/'+SID).transaction(function(x){
-    ok=false;if(!x||(x.balance||0)<amt)return;x.balance=+(x.balance-amt).toFixed(2);ok=true;return x;
-  }).then(function(r){
-    if(!r.committed||!ok)return toast('Недостаточно средств','error');
-    var id=uid();
-    DB.child('wds/'+id).set({id:id,userId:SID,publicId:u.publicId,amount:amt,service:svc,dest:dst,status:'pending',createdAt:Date.now()});
-    tx(SID,null,'withdrawal',-amt);toast('Заявка создана');nav('wallet',{tab:'wd'});
-  });
-};
-function creditByPid(pid,amt){
-  var res=uByPid(String(pid));if(!res||!(amt>0)||!isAdm())return null;
-  addBal(res[0],amt);tx(res[0],null,'deposit',amt);notify(res[0],'credit','Баланс пополнен','Зачислено '+money(amt),'wallet');
-  return res[1];
-}
-window.adminCredit=function(){
-  var el=document.getElementById('mcr'),pid=document.getElementById('mc-i').value.trim(),amt=Number(document.getElementById('mc-a').value);
-  if(!pid){el.innerHTML='<div class="err">Введите ID</div>';return}
-  if(!(amt>0)){el.innerHTML='<div class="err">Введите сумму</div>';return}
-  var uu=creditByPid(pid,amt);
-  if(!uu){el.innerHTML='<div class="err">ID не найден</div>';return}
-  el.innerHTML='<div class="suc">✓ Зачислено '+money(amt)+' для <b>'+esc(uu.fullName)+'</b></div>';document.getElementById('mc-i').value='';
-};
-window.adminQuick=function(pid){
-  var res=uByPid(String(pid));if(!res){toast('Не найден','error');return}
-  var s=prompt('Зачислить '+res[1].fullName+'\nБаланс: '+money(res[1].balance||0)+'\n\nСумма:','300');if(s===null)return;
-  if(creditByPid(pid,Number(s))){toast('Зачислено','success')}
-};
-
-/* ---------- 4. Отзывы и рейтинг ---------- */
-var _pgOrder=pgOrder;
-pgOrder=function(p){
-  var h=_pgOrder(p),o=D.orders[p.id];
-  if(!o||o.status!=='done'||!SID)return h;
-  var toId=o.customerId===SID?o.executorId:(o.executorId===SID?o.customerId:null);if(!toId)return h;
-  var did=Object.keys(D.revs).some(function(k){var r=D.revs[k];return r.orderId===o.id&&r.fromId===SID});
-  if(did)return h+'<div class="card"><div class="suc">✓ Вы оставили отзыв</div></div>';
-  return h+'<div class="card"><h3>Оцените: '+esc((D.users[toId]||{}).fullName||'пользователя')+'</h3><select id="rv-s"><option value="5">★★★★★ 5</option><option value="4">★★★★ 4</option><option value="3">★★★ 3</option><option value="2">★★ 2</option><option value="1">★ 1</option></select><textarea id="rv-t" rows="3" placeholder="Комментарий (необязательно)"></textarea><button class="full" onclick="sendReview(\''+o.id+'\')">Отправить отзыв</button></div>';
-};
-window.sendReview=function(orderId){
-  var o=D.orders[orderId];if(!o||o.status!=='done')return;
-  var toId=o.customerId===SID?o.executorId:(o.executorId===SID?o.customerId:null);if(!toId)return;
-  var stars=Math.min(5,Math.max(1,parseInt(document.getElementById('rv-s').value)||5)),text=document.getElementById('rv-t').value.trim().slice(0,500),id=orderId+'_'+SID;
-  DB.child('revs/'+id).transaction(function(x){if(x)return;return{id:id,orderId:orderId,fromId:SID,toId:toId,stars:stars,text:text,createdAt:Date.now()}}).then(function(r){
-    if(!r.committed)return toast('Отзыв уже оставлен','error');
-    DB.child('users/'+toId).transaction(function(x){
-      if(!x)return x;var n=x.ratingCount||0;x.rating=+((((x.rating||0)*n)+stars)/(n+1)).toFixed(2);x.ratingCount=n+1;return x;
-    });
-    toast('Спасибо за отзыв','success');render();
-  });
-};
-
-/* ---------- 5. Голосовые (Safari/iPhone пишет mp4, а не webm) ---------- */
-window.toggleVoice=function(){
-  var btn=document.getElementById('voice-btn');
-  if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();return}
-  if(!navigator.mediaDevices||!window.MediaRecorder){alert('Запись голоса не поддерживается этим браузером');return}
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-    mediaChunks=[];mediaRec=new MediaRecorder(stream);
-    mediaRec.ondataavailable=function(e){if(e.data.size)mediaChunks.push(e.data)};
-    mediaRec.onstop=function(){
-      stream.getTracks().forEach(function(t){t.stop()});
-      var type=(mediaRec.mimeType||'audio/webm').split(';')[0],blob=new Blob(mediaChunks,{type:type});
-      if(blob.size>1024*1024){toast('Слишком длинное','error');clearRec();return}
-      var r=new FileReader();
-      r.onload=function(){
-        pendingFile={type:'voice',name:'Голосовое',size:blob.size,data:r.result};
-        var s=document.getElementById('attach-slot');
-        if(s)s.innerHTML='<div class="attach-preview"><span>🎤 Голосовое · '+fmtSize(blob.size)+'</span><button type="button" class="dgr" onclick="cancelAttach()">×</button></div>';
-        clearRec();
-      };
-      r.readAsDataURL(blob);
-    };
-    mediaRec.start();btn.classList.add('rec');btn.textContent='■';recStart=Date.now();
-    recTimer=setInterval(function(){
-      var sec=Math.floor((Date.now()-recStart)/1000),s=document.getElementById('rec-slot');
-      if(s)s.innerHTML='<div class="rec-bar"><span>🔴 '+sec+' сек</span><button type="button" class="sm dgr" onclick="toggleVoice()">Стоп</button></div>';
-      if(sec>=30)toggleVoice();
-    },500);
-  }).catch(function(err){alert('Нет доступа к микрофону: '+err.message)});
-};
 })();
-
 </script>
 </body>
 </html>
