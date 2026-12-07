@@ -621,9 +621,7 @@ window.adminSave=function(){var upd={cardNumber:document.getElementById('s-card'
 window.applyF=function(){var cat=document.getElementById('f-c').value;var mn=document.getElementById('f-mn').value;var mx=document.getElementById('f-mx').value;nav('home',{cat:cat||null,mn:mn||null,mx:mx||null})};
 
 render();
-   /* ===== GHOST MARKET PATCH v1 =====
-   Вставьте ЦЕЛИКОМ перед самой последней строкой скрипта: render();
-   (то есть после функции adminSave/applyF и перед закрывающим </script>) */
+
 (function(){
 var ID_RE=/^[A-Za-z0-9_-]{1,64}$/;
 function tok(v){return /^[a-z_]{1,24}$/.test(String(v))?String(v):'unknown'}
