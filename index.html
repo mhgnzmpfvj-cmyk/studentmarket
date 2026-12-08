@@ -330,19 +330,22 @@ auth.onAuthStateChanged(function(user){
   if(user){
     if(D.banned_emails && D.banned_emails[user.email.replace(/\./g, '_')]) {
        auth.signOut();
-       toast('Ваш аккаунт удален навсегда.', 'error');
+       toast('Этот email заблокирован навсегда.', 'error');
        return;
     }
     FU=user;SID=user.uid;localStorage.setItem('gm_sid',SID);
     
     var u = D.users[user.uid];
-    if(u) {
+    
+    // Автовосстановление профиля, если его случайно удалили
+    if (!u && Object.keys(D.users).length > 0) {
+       var pid = genPid();
+       var isAdm = user.email === ADMIN_EMAIL;
+       var newUser = {id:user.uid,publicId:pid,email:user.email,fullName:'Артем',role:isAdm?'admin':'user',balance:0,heldBalance:0,totalEarned:0,blocked:false,isUnlimited:isAdm,ip:'—',deviceId:fp(),lastSeen:Date.now(),rating:0,ratingCount:0,emailVerified:true,isNew:!isAdm,createdAt:Date.now()};
+       DB.child('users/'+user.uid).set(newUser);
+    } else if (u) {
        DB.child('users/'+user.uid).update({lastSeen:Date.now(),deviceId:fp()});
        if(!u.ip||u.ip==='—'){fetch('https://api.ipify.org?format=json').then(function(r){return r.json()}).then(function(d){DB.child('users/'+user.uid+'/ip').set(d.ip||'—')}).catch(function(){})}
-    } else if (user.email === ADMIN_EMAIL) {
-       var pid = genPid();
-       var newUser = {id:user.uid,publicId:pid,email:user.email,fullName:'Артем',role:'admin',balance:0,heldBalance:0,totalEarned:0,blocked:false,isUnlimited:true,ip:'—',deviceId:fp(),lastSeen:Date.now(),rating:0,ratingCount:0,emailVerified:true,isNew:false,createdAt:Date.now()};
-       DB.child('users/'+user.uid).set(newUser);
     }
     
     var bypassVerify = (user.email === ADMIN_EMAIL || user.email === TESTER_EMAIL || (u && u.role === 'admin'));
@@ -685,7 +688,14 @@ function stHtml(r,c){if(!c)return'';var f=Math.round(r);return'<span class="star
 window.doLogin=function(e){
   e.preventDefault();
   var fd=new FormData(e.target);
-  auth.signInWithEmailAndPassword(fd.get('email').trim().toLowerCase(),fd.get('password'))
+  var email = fd.get('email').trim().toLowerCase();
+  
+  if(D.banned_emails && D.banned_emails[email.replace(/\./g, '_')]) {
+    document.getElementById('aerr').innerHTML='<div class="err">Этот email заблокирован навсегда.</div>';
+    return;
+  }
+
+  auth.signInWithEmailAndPassword(email,fd.get('password'))
   .then(function(cred){
     var isBypass = cred.user.email === ADMIN_EMAIL || cred.user.email === TESTER_EMAIL;
     if(!cred.user.emailVerified && !isBypass){
@@ -884,6 +894,9 @@ window.adminWd=function(id,act){var w=D.wds[id];if(!w||w.status!=='pending')retu
 window.adminDisp=function(id,res){var d=D.disps[id];if(!d||d.status!=='open')return;var o=D.orders[d.orderId];if(!o)return;if(res==='refund'){refund(d.orderId);DB.child('orders/'+d.orderId+'/status').set('cancelled')}else{payout(d.orderId);DB.child('orders/'+d.orderId+'/status').set('done')}DB.child('disps/'+id).update({status:'resolved',resolution:res}).then(function(){toast('Решён');render()})};
 window.adminBlock=function(id){var uu=D.users[id];if(!uu)return;DB.child('users/'+id+'/blocked').set(!uu.blocked).then(function(){toast(uu.blocked?'Разблокирован':'Заблокирован','success');render()})};
 window.adminDelUser=function(uid, email) {
+    if(email === ADMIN_EMAIL || email === TESTER_EMAIL) {
+        return toast('Нельзя удалить главного администратора или тестера!', 'error');
+    }
     if(!confirm('Удалить пользователя и заблокировать его почту навсегда?')) return;
     var updates = {};
     updates['banned_emails/' + email.replace(/\./g, '_')] = true;
