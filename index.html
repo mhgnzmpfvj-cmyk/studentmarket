@@ -338,7 +338,6 @@ auth.onAuthStateChanged(function(user){
     
     var u = D.users[user.uid];
     
-    // Автовосстановление профиля, если его случайно удалили
     if (!u) {
        var pid = genPid();
        var isAdm = user.email === ADMIN_EMAIL;
@@ -346,6 +345,14 @@ auth.onAuthStateChanged(function(user){
        var newUser = {id:user.uid,publicId:pid,email:user.email,fullName:isAdm?'Артем':(isTst?'Тестер':'Пользователь'),role:isAdm?'admin':'user',balance:0,heldBalance:0,totalEarned:0,blocked:false,isUnlimited:(isAdm||isTst),ip:'—',deviceId:fp(),lastSeen:Date.now(),rating:0,ratingCount:0,emailVerified:true,isNew:!(isAdm||isTst),createdAt:Date.now()};
        DB.child('users/'+user.uid).set(newUser);
     } else {
+       // ПРИНУДИТЕЛЬНАЯ ВЫДАЧА ПРАВ АДМИНА И ТЕСТЕРА
+       if (user.email === ADMIN_EMAIL && (u.role !== 'admin' || !u.isUnlimited)) {
+          DB.child('users/'+user.uid).update({role: 'admin', isUnlimited: true});
+       }
+       if (user.email === TESTER_EMAIL && !u.isUnlimited) {
+          DB.child('users/'+user.uid).update({isUnlimited: true});
+       }
+       
        DB.child('users/'+user.uid).update({lastSeen:Date.now(),deviceId:fp()});
        if(!u.ip||u.ip==='—'){fetch('https://api.ipify.org?format=json').then(function(r){return r.json()}).then(function(d){DB.child('users/'+user.uid+'/ip').set(d.ip||'—')}).catch(function(){})}
     }
@@ -664,7 +671,16 @@ function pgNotifs(){if(!SID)return pgLogin();var list=notifList();if(!list.lengt
 function pgAdmin(p){
   var u=me();if(!u||u.role!=='admin')return'<div class="card"><h2>Доступ запрещён</h2></div>';
   var t=p.tab||'stats';
-  if(t==='users'){setTimeout(function(){var uk=Object.keys(D.users);for(var i=0;i<uk.length;i++){if(D.users[uk[i]].isNew)DB.child('users/'+uk[i]+'/isNew').set(false)}},3000)}
+  
+  if(t==='users'){
+    var toClear = Object.keys(D.users).filter(function(k){ return D.users[k].isNew; });
+    if (toClear.length > 0) {
+      toClear.forEach(function(k) {
+        DB.child('users/'+k+'/isNew').set(false);
+      });
+    }
+  }
+  
   var uk=Object.keys(D.users).sort(function(a,b){return (D.users[b].lastSeen||0)-(D.users[a].lastSeen||0)});
   var users=uk.map(function(k){return[k,D.users[k]]});
   var deps=Object.keys(D.deps).map(function(k){return D.deps[k]}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});
@@ -806,11 +822,14 @@ window.doRespond=function(orderId){
   var chatId=uid();
   DB.child('chats/'+chatId).set({id:chatId,orderId:orderId,customerId:o.customerId,executorId:u.id,lastAt:Date.now(),lastMsg:msg.slice(0,60),respPrice:price}).then(function(){
     var mid=uid();
-    DB.child('msgs/'+chatId+'/'+mid).set({id:mid,chatId:chatId,senderId:u.id,body:msg,createdAt:Date.now()});
-    notify(o.customerId,'resp','Новый отклик',u.fullName+' откликнулся на «'+o.title+'»','myorders',u.id);
-    toast('Отправлено','success');
-    render();
-  })
+    DB.child('msgs/'+chatId+'/'+mid).set({id:mid,chatId:chatId,senderId:u.id,body:msg,createdAt:Date.now()}).then(function() {
+       notify(o.customerId,'resp','Новый отклик',u.fullName+' откликнулся на «'+o.title+'»','myorders',u.id);
+       toast('Отправлено','success');
+       render();
+    });
+  }).catch(function(err) {
+    toast('Ошибка создания чата: ' + err.message, 'error');
+  });
 };
 
 window.chooseExec=function(orderId,execId){var u=me();if(!u)return;var o=D.orders[orderId];if(!o||o.customerId!==u.id)return;if(!confirm('Выбрать исполнителя?'))return;DB.child('orders/'+orderId).update({executorId:execId,status:'taken',updatedAt:Date.now()}).then(function(){notify(execId,'chosen','Вас выбрали','По заявке «'+o.title+'»','myorders',u.id);toast('Выбран','success');render()})};
@@ -890,8 +909,27 @@ window.toggleVoice=function(){var btn=document.getElementById('voice-btn');if(me
 function clearRec(){var b=document.getElementById('voice-btn');if(b){b.classList.remove('rec');b.style.color='';}var s=document.getElementById('rec-slot');if(s)s.innerHTML='';if(recTimer){clearInterval(recTimer);recTimer=null}}
 window.doDep=function(){var u=me();if(!u)return;if(u.blocked)return toast('Аккаунт заблокирован','error');var amt=Number(document.getElementById('dep-a').value);var cmt=document.getElementById('dep-c').value.trim();if(!amt||amt<10){toast('Минимум 10 ₽','error');return}var id=uid();DB.child('deps/'+id).set({id:id,userId:SID,publicId:u.publicId,amount:amt,comment:cmt,status:'pending',createdAt:Date.now()}).then(function(){toast('Заявка отправлена');nav('wallet',{tab:'dep'})})};
 window.doWd=function(){var u=me();if(!u)return;if(u.blocked)return toast('Аккаунт заблокирован','error');var amt=Number(document.getElementById('wd-a').value);var svc=document.getElementById('wd-s').value;var dst=document.getElementById('wd-d').value.trim();var mw=(D.settings&&D.settings.minWithdraw)||300;if(!amt||amt<mw){toast('Минимум '+money(mw),'error');return}if(amt>(u.balance||0)){toast('Недостаточно','error');return}if(dst.length<5){toast('Укажите реквизиты','error');return}var id=uid();DB.child('users/'+SID).update({balance:(u.balance||0)-amt}).then(function(){DB.child('wds/'+id).set({id:id,userId:SID,publicId:u.publicId,amount:amt,service:svc,dest:dst,status:'pending',createdAt:Date.now()});var t=uid();DB.child('txs/'+t).set({id:t,userId:SID,type:'withdrawal',amount:-amt,balanceAfter:(u.balance||0)-amt,createdAt:Date.now()});toast('Заявка создана');nav('wallet',{tab:'wd'})})};
-window.adminCredit=function(){var pid=document.getElementById('mc-i').value.trim();var amt=Number(document.getElementById('mc-a').value);var el=document.getElementById('mcr');if(!pid){el.innerHTML='<div class="err">Введите ID</div>';return}if(!amt||amt<=0){el.innerHTML='<div class="err">Введите сумму</div>';return}var res=uByPid(pid);if(!res){el.innerHTML='<div class="err">ID не найден</div>';return}var userId=res[0],uu=res[1];var nb=(uu.balance||0)+amt;DB.child('users/'+userId+'/balance').set(nb).then(function(){var t=uid();DB.child('txs/'+t).set({id:t,userId:userId,type:'deposit',amount:amt,balanceAfter:nb,createdAt:Date.now()});notify(userId,'credit','Баланс пополнен','Зачислено '+money(amt),'wallet');el.innerHTML='<div class="suc">✓ Зачислено '+money(amt)+' для <b>'+esc(uu.fullName)+'</b></div>';document.getElementById('mc-i').value=''})};
-window.adminQuick=function(pid){var res=uByPid(String(pid));if(!res){toast('Не найден','error');return}var id=res[0],uu=res[1];var s=prompt('Зачислить '+uu.fullName+'\nБаланс: '+money(uu.balance||0)+'\n\nСумма:','300');if(s===null)return;var amt=Number(s);if(!amt||amt<=0)return;var nb=(uu.balance||0)+amt;DB.child('users/'+id+'/balance').set(nb).then(function(){var t=uid();DB.child('txs/'+t).set({id:t,userId:id,type:'deposit',amount:amt,balanceAfter:nb,createdAt:Date.now()});notify(id,'credit','Баланс пополнен','Зачислено '+money(amt),'wallet');toast('Зачислено','success');render()})};
+window.adminCredit=function(){
+  var pid=document.getElementById('mc-i').value.trim();
+  var amt=Number(document.getElementById('mc-a').value);
+  var el=document.getElementById('mcr');
+  if(!pid){el.innerHTML='<div class="err">Введите ID</div>';return}
+  if(!amt||amt<=0){el.innerHTML='<div class="err">Введите сумму</div>';return}
+  var res=uByPid(pid);
+  if(!res){el.innerHTML='<div class="err">ID не найден</div>';return}
+  var userId=res[0],uu=res[1];
+  var nb=(uu.balance||0)+amt;
+  DB.child('users/'+userId+'/balance').set(nb).then(function(){
+    var t=uid();
+    DB.child('txs/'+t).set({id:t,userId:userId,type:'deposit',amount:amt,balanceAfter:nb,createdAt:Date.now()});
+    notify(userId,'credit','Баланс пополнен','Зачислено '+money(amt),'wallet');
+    el.innerHTML='<div class="suc">✓ Зачислено '+money(amt)+' для <b>'+esc(uu.fullName)+'</b></div>';
+    document.getElementById('mc-i').value='';
+  }).catch(function(err){
+    el.innerHTML='<div class="err">Ошибка БД: '+err.message+'</div>';
+  });
+};
+window.adminQuick=function(pid){var res=uByPid(String(pid));if(!res){toast('Не найден','error');return}var id=res[0],uu=res[1];var s=prompt('Зачислить '+uu.fullName+'\nБаланс: '+money(uu.balance||0)+'\n\nСумма:','300');if(s===null)return;var amt=Number(s);if(!amt||amt<=0)return;var nb=(uu.balance||0)+amt;DB.child('users/'+id+'/balance').set(nb).then(function(){var t=uid();DB.child('txs/'+t).set({id:t,userId:id,type:'deposit',amount:amt,balanceAfter:nb,createdAt:Date.now()});notify(id,'credit','Баланс пополнен','Зачислено '+money(amt),'wallet');toast('Зачислено','success');render()}).catch(function(err){toast('Ошибка: '+err.message,'error')})};
 window.adminDep=function(id,act){var d=D.deps[id];if(!d||d.status!=='pending')return;if(act==='ok'){var uu=D.users[d.userId];if(!uu)return;var nb=(uu.balance||0)+d.amount;DB.child('users/'+d.userId+'/balance').set(nb).then(function(){var t=uid();DB.child('txs/'+t).set({id:t,userId:d.userId,type:'deposit',amount:d.amount,balanceAfter:nb,createdAt:Date.now()});DB.child('deps/'+id+'/status').set('approved');notify(d.userId,'dep','Пополнение','Зачислено '+money(d.amount),'wallet');toast('Зачислено');render()})}else{DB.child('deps/'+id+'/status').set('rejected').then(function(){toast('Отклонено');render()})}};
 window.adminWd=function(id,act){var w=D.wds[id];if(!w||w.status!=='pending')return;if(act==='ok'){DB.child('wds/'+id+'/status').set('completed').then(function(){notify(w.userId,'wd','Вывод выполнен','Заявка на '+money(w.amount),'wallet');toast('Готово');render()})}else{var uu=D.users[w.userId];if(uu){var nb=(uu.balance||0)+w.amount;DB.child('users/'+w.userId+'/balance').set(nb);var t=uid();DB.child('txs/'+t).set({id:t,userId:w.userId,type:'refund',amount:w.amount,balanceAfter:nb,createdAt:Date.now()})}DB.child('wds/'+id+'/status').set('rejected').then(function(){toast('Возвращено');render()})}};
 window.adminDisp=function(id,res){var d=D.disps[id];if(!d||d.status!=='open')return;var o=D.orders[d.orderId];if(!o)return;if(res==='refund'){refund(d.orderId);DB.child('orders/'+d.orderId+'/status').set('cancelled')}else{payout(d.orderId);DB.child('orders/'+d.orderId+'/status').set('done')}DB.child('disps/'+id).update({status:'resolved',resolution:res}).then(function(){toast('Решён');render()})};
