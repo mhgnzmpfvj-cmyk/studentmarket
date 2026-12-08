@@ -819,20 +819,51 @@ window.doRespond=function(orderId){
   var price=Number(document.getElementById('resp-price').value)||o.price;
   if(!msg){toast('Напишите','error');return}
   if(o.customerId===u.id){toast('Ваша заявка','error');return}
+  
   var chatId=uid();
-  DB.child('chats/'+chatId).set({id:chatId,orderId:orderId,customerId:o.customerId,executorId:u.id,lastAt:Date.now(),lastMsg:msg.slice(0,60),respPrice:price}).then(function(){
+  DB.child('chats/'+chatId).set({
+    id:chatId, orderId:orderId, customerId:o.customerId, executorId:u.id, 
+    lastAt:Date.now(), lastMsg:msg.slice(0,60), respPrice:price
+  }).then(function(){
     var mid=uid();
-    DB.child('msgs/'+chatId+'/'+mid).set({id:mid,chatId:chatId,senderId:u.id,body:msg,createdAt:Date.now()}).then(function() {
+    DB.child('msgs/'+chatId+'/'+mid).set({id:mid,chatId:chatId,senderId:u.id,body:msg,createdAt:Date.now()})
+    .then(function() {
        notify(o.customerId,'resp','Новый отклик',u.fullName+' откликнулся на «'+o.title+'»','myorders',u.id);
-       toast('Отправлено','success');
+       toast('Отклик отправлен','success');
        render();
+    });
+  }).catch(function(err) {
+    toast('Ошибка базы: ' + err.message, 'error');
+    console.error(err);
+  });
+};
     });
   }).catch(function(err) {
     toast('Ошибка создания чата: ' + err.message, 'error');
   });
 };
 
-window.chooseExec=function(orderId,execId){var u=me();if(!u)return;var o=D.orders[orderId];if(!o||o.customerId!==u.id)return;if(!confirm('Выбрать исполнителя?'))return;DB.child('orders/'+orderId).update({executorId:execId,status:'taken',updatedAt:Date.now()}).then(function(){notify(execId,'chosen','Вас выбрали','По заявке «'+o.title+'»','myorders',u.id);toast('Выбран','success');render()})};
+window.chooseExec=function(orderId,execId){
+  var u=me();
+  if(!u) return;
+  var o=D.orders[orderId];
+  if(!o || o.customerId !== u.id) return;
+  if(!confirm('Выбрать исполнителя?')) return;
+  
+  toast('Обновляем...');
+  
+  DB.child('orders/'+orderId).update({executorId:execId, status:'taken', updatedAt:Date.now()})
+  .then(function(){
+    notify(execId,'chosen','Вас выбрали','По заявке «'+o.title+'»','myorders',u.id);
+    toast('Выбран','success');
+    // Принудительно перезагружаем страницу заказа, чтобы статус обновился
+    setTimeout(function(){ nav('order', {id: orderId}); }, 300);
+  })
+  .catch(function(err) {
+    toast('Ошибка базы: ' + err.message, 'error');
+    console.error(err);
+  });
+};
 window.submitResult=function(orderId){var u=me();if(!u)return;var o=D.orders[orderId];if(!o||o.executorId!==u.id)return;var t=document.getElementById('res-t').value.trim();if(!t){toast('Введите результат','error');return}DB.child('orders/'+orderId).update({resultText:t,status:'submitted',resultSubmittedAt:Date.now(),updatedAt:Date.now()}).then(function(){notify(o.customerId,'result','Результат','Проверьте работу','myorders',u.id);toast('Отправлено','success');render()})};
 window.confirmDone=function(orderId){if(!confirm('Подтвердить и выплатить?'))return;var o=D.orders[orderId];if(!o)return;payout(orderId);DB.child('orders/'+orderId).update({status:'done',updatedAt:Date.now()}).then(function(){toast('Выплачено','success');render()})};
 window.cancelOrder=function(orderId){if(!confirm('Отменить?'))return;var o=D.orders[orderId];if(!o)return;if(o.status==='taken'||o.status==='submitted')refund(orderId);DB.child('orders/'+orderId).update({status:'cancelled',updatedAt:Date.now()}).then(function(){toast('Отменено');render()})};
