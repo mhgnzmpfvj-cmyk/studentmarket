@@ -837,11 +837,6 @@ window.doRespond=function(orderId){
     console.error(err);
   });
 };
-    });
-  }).catch(function(err) {
-    toast('Ошибка создания чата: ' + err.message, 'error');
-  });
-};
 
 window.chooseExec=function(orderId,execId){
   var u=me(); if(!u) return;
@@ -860,6 +855,7 @@ window.chooseExec=function(orderId,execId){
     console.log(err);
   });
 };
+
 window.submitResult=function(orderId){
   var u=me(); if(!u) return;
   var o=D.orders[orderId]; 
@@ -870,6 +866,44 @@ window.submitResult=function(orderId){
   }
   
   var t=document.getElementById('res-t').value.trim();
+  if(!t){toast('Введите результат','error');return}
+  
+  DB.child('orders/'+orderId).update({resultText:t,status:'submitted',resultSubmittedAt:Date.now(),updatedAt:Date.now()}).then(function(){
+    notify(o.customerId,'result','Результат','Проверьте работу','myorders',u.id);
+    toast('Отправлено','success');
+    render();
+  }).catch(function(err){
+    toast('Ошибка базы: ' + err.message, 'error');
+    console.log(err);
+  });
+};
+
+window.sendMsg=function(e,chatId){
+  e.preventDefault();
+  var u = me();
+  if(u && u.blocked) return toast('Ваш аккаунт заблокирован','error');
+
+  var inp=document.getElementById('cinp');
+  var body=inp.value.trim();
+  if(!body&&!pendingFile)return;
+  var msg={id:uid(),chatId:chatId,senderId:SID,body:body||'',createdAt:Date.now()};
+  if(pendingFile)msg.attachment=pendingFile;
+  
+  DB.child('msgs/'+chatId+'/'+msg.id).set(msg).then(function(){
+    var c=D.chats[chatId]||{};
+    var upd={lastAt:Date.now(),lastMsg:(body||(pendingFile?'📎 Файл':'')).slice(0,60)};
+    if(c.customerId===SID)upd.eU=true;else upd.cU=true;
+    DB.child('chats/'+chatId).update(upd);
+    var other=c.customerId===SID?c.executorId:c.customerId;
+    notify(other,'msg','Новое сообщение',body||'📎 Файл',null,SID);
+    inp.value='';
+    pendingFile=null;
+    var s=document.getElementById('attach-slot');if(s)s.innerHTML='';
+  }).catch(function(err){
+    toast('Ошибка отправки: ' + err.message, 'error');
+    console.log(err);
+  });
+};
   if(!t){toast('Введите результат','error');return}
   
   DB.child('orders/'+orderId).update({resultText:t,status:'submitted',resultSubmittedAt:Date.now(),updatedAt:Date.now()}).then(function(){
