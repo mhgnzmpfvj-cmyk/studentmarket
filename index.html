@@ -170,8 +170,9 @@ th{color:var(--t2);font-size:10px;text-transform:uppercase}
 .update-banner{background:linear-gradient(135deg,rgba(91,140,255,.2),rgba(91,140,255,.08));border:1px solid rgba(91,140,255,.4);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .update-banner .txt{font-size:13px;color:#2563eb;font-weight:600}
 [data-theme="dark"] .update-banner .txt{color:#93b0ff}
-.support-fab{position:fixed;bottom:80px;right:20px;padding:0 20px;height:48px;border-radius:24px;background:var(--c);border:2px solid var(--a);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:500;text-decoration:none;color:var(--a);font-weight:800;font-size:14px;transition:transform .15s}
-.support-fab:active{transform:scale(.95)}
+.site-footer{text-align:center;padding:30px 20px 20px;margin-top:20px}
+.site-footer a{display:inline-block;padding:10px 20px;background:var(--c2);border:1px solid var(--b);border-radius:20px;font-size:13px;font-weight:600;color:var(--t2);transition:color .15s}
+.site-footer a:hover{color:var(--a);border-color:var(--a)}
 .typing-ind{color:var(--a);font-size:12px;font-style:italic}
 @keyframes skeletonPulse { 0% { opacity: 0.4; } 50% { opacity: 0.8; } 100% { opacity: 0.4; } }
 .skeleton{background:var(--c2);border-radius:10px;animation:skeletonPulse 1.5s ease-in-out infinite}
@@ -190,6 +191,7 @@ th{color:var(--t2);font-size:10px;text-transform:uppercase}
 window.onerror=function(m,u,l){document.getElementById('app').innerHTML='<div style="padding:20px;color:#f66;font-size:14px"><b>Ошибка:</b><br>'+m+'<br>Строка: '+l+'</div>';return false;};
 
 var ADMIN_EMAIL='artemogannisyan09@icloud.com';
+var TESTER_EMAIL='tester@ghostmarket.ru'; // Почта тестера
 var LOGO_URL='https://i.imgur.com/Q9AKrv3.png';
 var CFG={apiKey:"AIzaSyBFpwNqfxsYAdAvcaW5HeTelGTtaA_zPbE",authDomain:"ghost-market-b7a80.firebaseapp.com",databaseURL:"https://ghost-market-b7a80-default-rtdb.europe-west1.firebasedatabase.app",projectId:"ghost-market-b7a80",storageBucket:"ghost-market-b7a80.firebasestorage.app",messagingSenderId:"67074440378",appId:"1:67074440378:web:f505b077262e2e4ab29683"};
 firebase.initializeApp(CFG);
@@ -197,7 +199,6 @@ var auth=firebase.auth(),DB=firebase.database().ref('gm');
 
 var CATS=['Домашнее задание','Реферат','Курсовая работа','Презентация','Эссе / сочинение','Покупка и доставка (еда, напитки, в колледж)','Другое'];
 var HINTS={'Домашнее задание':'Задачи, упражнения. Пример: «Решить 10 задач по линейной алгебре»','Реферат':'Обзор темы, список литературы. Пример: «Реферат на 10 страниц»','Курсовая работа':'Полный текст с планом. Пример: «Курсовая по экономике, 30 страниц»','Презентация':'Слайды с текстом. Пример: «Презентация 15 слайдов»','Эссе / сочинение':'200–500 слов. Пример: «Сочинение про осень»','Покупка и доставка (еда, напитки, в колледж)':'Купить и привезти. Пример: «Кофе к 3 паре»','Другое':'Опишите своими словами'};
-var TEMPLATES={'Домашнее задание':'Нужно решить: [список задач].\nДедлайн: [дата].\nФормат сдачи: фото / текст / файл.','Реферат':'Тема: [тема].\nОбъём: [страниц].\nТребования: титульный лист, содержание, список литературы.','Курсовая работа':'Тема: [тема].\nОбъём: [страниц].\nПлан работы: [пункты].','Презентация':'Тема: [тема].\nКоличество слайдов: [число].\nСтиль: минимализм / яркий / официальный.','Эссе / сочинение':'Тема: [тема].\nОбъём: [слов].\nСтиль: свободный.','Покупка и доставка (еда, напитки, в колледж)':'Что купить: [список].\nКуда привезти: [адрес].\nКогда: [время].','Другое':'Опишите подробно, что нужно сделать.'};
 var OS={open:'Открыт',taken:'В работе',submitted:'Результат отправлен',done:'Выполнен',cancelled:'Отменён',disputed:'Спор'};
 var MAX_PRICE=15000;
 
@@ -214,8 +215,6 @@ var lastSpamCheck = {};
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function money(n){return Number(n||0).toFixed(2)+' ₽'}
-
-// Умные даты
 function dt(ts){
   if(!ts) return '—';
   var d = new Date(ts);
@@ -223,14 +222,11 @@ function dt(ts){
   var isToday = d.toDateString() === now.toDateString();
   var yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
   var isYesterday = d.toDateString() === yesterday.toDateString();
-  
   var timeStr = d.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
   if(isToday) return 'Сегодня в ' + timeStr;
   if(isYesterday) return 'Вчера в ' + timeStr;
   return d.toLocaleString('ru-RU', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
 }
-
-// Цветные аватарки
 function getAvStyle(u) {
   if(u && u.avatar) return 'background-image:url('+u.avatar+');color:transparent;';
   var name = (u && u.fullName) ? u.fullName : '?';
@@ -240,7 +236,6 @@ function getAvStyle(u) {
   var bg = 'linear-gradient(135deg, hsl('+hue+', 70%, 50%), hsl('+((hue+40)%360)+', 70%, 40%))';
   return 'background:'+bg+';color:#fff;';
 }
-
 function ini(n){return (n||'?').split(' ').map(function(w){return w[0]}).slice(0,2).join('').toUpperCase()}
 function onl(u){return u&&u.lastSeen&&(Date.now()-u.lastSeen<5*60*1000)}
 function me(){return SID?D.users[SID]:null}
@@ -338,10 +333,10 @@ auth.onAuthStateChanged(function(user){
     var u=D.users[user.uid];
     if(!u||!u.ip||u.ip==='—'){fetch('https://api.ipify.org?format=json').then(function(r){return r.json()}).then(function(d){DB.child('users/'+user.uid+'/ip').set(d.ip||'—')}).catch(function(){})}
     
-    // Исправление входа: Админ входит без подтверждения почты
-    var isAdm = user.email === ADMIN_EMAIL || (D.users[user.uid] && D.users[user.uid].role === 'admin');
+    // Пропуск подтверждения для Админа и Тестера
+    var bypassVerify = (user.email === ADMIN_EMAIL || user.email === TESTER_EMAIL || (u && u.role === 'admin'));
     
-    if(!user.emailVerified && !isAdm){route={name:'verify',params:{}}}
+    if(!user.emailVerified && !bypassVerify){route={name:'verify',params:{}}}
     else if(route.name==='verify'||route.name==='login'||route.name==='register'){route={name:'home',params:{}}}
   }else{FU=null;SID=null;localStorage.removeItem('gm_sid');route={name:'login',params:{}}}
   render();
@@ -351,9 +346,10 @@ function render(){
   var u=me();
   try { if(SID && typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission(); } catch(e){}
   
-  var isAdm = FU && (FU.email === ADMIN_EMAIL || (u && u.role === 'admin'));
-  if(SID&&FU&&!FU.emailVerified && !isAdm && route.name!=='verify')route={name:'verify',params:{}};
-  if(SID&&FU&&(FU.emailVerified||isAdm)&&route.name==='verify')route={name:'home',params:{}};
+  var bypassVerify = FU && (FU.email === ADMIN_EMAIL || FU.email === TESTER_EMAIL || (u && u.role === 'admin'));
+  
+  if(SID&&FU&&!FU.emailVerified && !bypassVerify && route.name!=='verify')route={name:'verify',params:{}};
+  if(SID&&FU&&(FU.emailVerified||bypassVerify)&&route.name==='verify')route={name:'home',params:{}};
   var isAuth=['login','register','verify','agreement'].indexOf(route.name)>=0;
   
   if(!D.users && !isAuth){
@@ -410,12 +406,13 @@ function render(){
   if(showUpd){body='<div class="update-banner"><div class="txt">🔄 Доступна новая версия</div><button class="sm" onclick="applyUpdate(\''+esc(D.settings.appVersion)+'\')">Обновить</button></div>'}
   body+=c;
 
-  var fab='';
-  if(route.name==='home'){
-    fab='<a href="https://t.me/ghostmarket_help_bot" target="_blank" class="support-fab" title="Поддержка">Поддержка GhostMarket</a>';
+  // Футер поддержки (везде кроме админки и ленты)
+  var footer='';
+  if(!isAuth && route.name !== 'admin' && route.name !== 'home'){
+    footer = '<div class="site-footer"><a href="https://t.me/ghostmarket_help_bot" target="_blank">Поддержка GhostMarket</a></div>';
   }
 
-  document.getElementById('app').innerHTML=hdr+'<div class="wrap">'+body+'</div>'+fab+bNav;
+  document.getElementById('app').innerHTML=hdr+'<div class="wrap">'+body+footer+'</div>'+bNav;
   var m=document.getElementById('cmsgs');if(m)m.scrollTop=m.scrollHeight;
 }
 
@@ -449,10 +446,9 @@ function pgCreate(){
   var u=me();if(!u)return'';
   var today = new Date().toISOString().split('T')[0];
   
-  return'<div class="card"><h2>Создать заявку</h2><div id="cerr"></div><form onsubmit="doCreate(event)"><label>Что нужно сделать</label><input name="title" placeholder="Например: Написать эссе по обществознанию" required minlength="3"><label>Категория</label><select name="category" id="cs" onchange="updHint()" required>'+CATS.map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select><div class="hint" id="ch" style="margin-top:-4px;margin-bottom:8px">'+esc(HINTS[CATS[0]])+'</div><button type="button" class="sec sm" onclick="insertTpl()" style="margin-bottom:10px">📝 Вставить шаблон</button><label>Описание</label><textarea name="description" id="desc" rows="5" placeholder="Опишите детали, требования и формат сдачи" required minlength="10"></textarea><label>Срок сдачи (дедлайн)</label><input type="date" name="deadline" min="'+today+'" required><label>Оплата, ₽ (от 50 до 15000)</label><input name="price" type="number" min="50" max="'+MAX_PRICE+'" step="10" value="500" required><button class="full" type="submit" style="margin-top:12px">Создать заявку</button></form></div>';
+  return'<div class="card"><h2>Создать заявку</h2><div id="cerr"></div><form onsubmit="doCreate(event)"><label>Что нужно сделать</label><input name="title" placeholder="Например: Написать эссе по обществознанию" required minlength="3"><label>Категория</label><select name="category" id="cs" onchange="updHint()" required>'+CATS.map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select><div class="hint" id="ch" style="margin-top:-4px;margin-bottom:8px">'+esc(HINTS[CATS[0]])+'</div><label>Описание</label><textarea name="description" id="desc" rows="5" placeholder="Опишите детали, требования и формат сдачи" required minlength="10"></textarea><label>Срок сдачи (дедлайн)</label><input type="date" name="deadline" min="'+today+'" required><label>Оплата, ₽ (от 50 до 15000)</label><input name="price" type="number" min="50" max="'+MAX_PRICE+'" step="10" value="500" required><button class="full" type="submit" style="margin-top:12px">Создать заявку</button></form></div>';
 }
 window.updHint=function(){var s=document.getElementById('cs').value;document.getElementById('ch').textContent=HINTS[s]||''};
-window.insertTpl=function(){var s=document.getElementById('cs').value;var t=TEMPLATES[s]||'';var d=document.getElementById('desc');d.value=t;d.focus()};
 
 function pgOrder(p){
   var o=D.orders[p.id];if(!o)return'<div class="card"><h2>Заявка не найдена</h2></div>';
@@ -514,6 +510,13 @@ window.submitReview = function(orderId, toId) {
     render();
   });
 };
+
+function pgMyOrders(){
+  var u=me();if(!u)return pgLogin();
+  var list=Object.keys(D.orders).map(function(k){return D.orders[k]}).filter(function(o){return o.customerId===SID||o.executorId===SID}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});
+  if(!list.length)return'<h1>Мои</h1><div class="empty"><div class="empty-icon">—</div>Заявок нет</div>';
+  return'<h1>Мои заявки</h1><div class="grid">'+list.map(function(o){var oid=o.customerId===SID?o.executorId:o.customerId;var oth=D.users[oid]||{};var w=oid?('С <a onclick="event.stopPropagation();nav(\'profile\',{uid:\''+oid+'\'})" style="color:var(--in)">'+esc(oth.fullName||'—')+'</a>'):'Пока никого';return'<div class="item" onclick="nav(\'order\',{id:\''+o.id+'\'})"><div class="cat">'+esc(o.category)+'</div><h3>'+esc(o.title)+'</h3><div class="meta"><span class="price">'+money(o.price)+'</span><span class="st st-'+o.status+'">'+(OS[o.status]||o.status)+'</span></div><div class="hint" style="margin-top:6px">'+w+'</div></div>'}).join('')+'</div>';
+}
 
 function pgProfile(p){
   if(!SID)return pgLogin();
@@ -668,7 +671,8 @@ window.doLogin=function(e){
   var fd=new FormData(e.target);
   auth.signInWithEmailAndPassword(fd.get('email').trim().toLowerCase(),fd.get('password'))
   .then(function(cred){
-    if(!cred.user.emailVerified && cred.user.email !== ADMIN_EMAIL){
+    var isBypass = cred.user.email === ADMIN_EMAIL || cred.user.email === TESTER_EMAIL;
+    if(!cred.user.emailVerified && !isBypass){
       route={name:'verify',params:{}};
       render();
       toast('Подтвердите почту','error');
@@ -713,15 +717,22 @@ window.doReg=function(e){
     var uid_=cred.user.uid;
     var pid=genPid();
     var isAdmin=(email===ADMIN_EMAIL);
-    var user={id:uid_,publicId:pid,email:email,fullName:name,role:isAdmin?'admin':'user',balance:0,heldBalance:0,totalEarned:0,blocked:false,isUnlimited:isAdmin,ip:'—',deviceId:fp(),lastSeen:Date.now(),rating:0,ratingCount:0,emailVerified:false,isNew:!isAdmin,createdAt:Date.now(),agreedAt:Date.now()};
+    var isTester=(email===TESTER_EMAIL);
+    var user={id:uid_,publicId:pid,email:email,fullName:name,role:isAdmin?'admin':'user',balance:0,heldBalance:0,totalEarned:0,blocked:false,isUnlimited:(isAdmin||isTester),ip:'—',deviceId:fp(),lastSeen:Date.now(),rating:0,ratingCount:0,emailVerified:false,isNew:!(isAdmin||isTester),createdAt:Date.now(),agreedAt:Date.now()};
     DB.child('users/'+uid_).set(user).then(function(){
-      cred.user.sendEmailVerification().then(function(){
-        toast('Письмо отправлено','success');
-        route={name:'verify',params:{}};
-        render();
-      }).catch(function(err){
-        alert('Ошибка: '+err.message);route={name:'verify',params:{}};render();
-      })
+      if(isAdmin||isTester) {
+         toast('Аккаунт создан','success');
+         route={name:'home',params:{}};
+         render();
+      } else {
+         cred.user.sendEmailVerification().then(function(){
+           toast('Письмо отправлено','success');
+           route={name:'verify',params:{}};
+           render();
+         }).catch(function(err){
+           alert('Ошибка: '+err.message);route={name:'verify',params:{}};render();
+         })
+      }
     })
   }).catch(function(err){
     var msg = err.message;
@@ -732,7 +743,7 @@ window.doReg=function(e){
   });
 };
 
-window.checkVerify=function(){if(!FU){nav('login');return}FU.reload().then(function(){if(FU.emailVerified||FU.email===ADMIN_EMAIL){DB.child('users/'+FU.uid+'/emailVerified').set(true);toast('Подтверждено!','success');route={name:'home',params:{}};render()}else alert('Почта ещё не подтверждена.')})};
+window.checkVerify=function(){if(!FU){nav('login');return}FU.reload().then(function(){if(FU.emailVerified||FU.email===ADMIN_EMAIL||FU.email===TESTER_EMAIL){DB.child('users/'+FU.uid+'/emailVerified').set(true);toast('Подтверждено!','success');route={name:'home',params:{}};render()}else alert('Почта ещё не подтверждена.')})};
 window.resendVerify=function(){if(!FU)return;FU.sendEmailVerification().then(function(){alert('Отправлено на '+FU.email)}).catch(function(err){alert('Ошибка: '+err.message)})};
 window.logout=function(){auth.signOut().then(function(){SID=null;FU=null;localStorage.removeItem('gm_sid');route={name:'login',params:{}};render()})};
 window.readNotif=function(id){if(!SID)return;var n=D.notifs[SID]&&D.notifs[SID][id];if(!n)return;DB.child('notifs/'+SID+'/'+id).update({read:true,count:0});if(n.link)nav(n.link);else render()};
