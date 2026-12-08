@@ -191,7 +191,7 @@ th{color:var(--t2);font-size:10px;text-transform:uppercase}
 window.onerror=function(m,u,l){document.getElementById('app').innerHTML='<div style="padding:20px;color:#f66;font-size:14px"><b>Ошибка:</b><br>'+m+'<br>Строка: '+l+'</div>';return false;};
 
 var ADMIN_EMAIL='artemogannisyan09@icloud.com';
-var TESTER_EMAIL='tester@ghostmarket.ru'; // Почта тестера
+var TESTER_EMAIL='tester@ghostmarket.ru';
 var LOGO_URL='https://i.imgur.com/Q9AKrv3.png';
 var CFG={apiKey:"AIzaSyBFpwNqfxsYAdAvcaW5HeTelGTtaA_zPbE",authDomain:"ghost-market-b7a80.firebaseapp.com",databaseURL:"https://ghost-market-b7a80-default-rtdb.europe-west1.firebasedatabase.app",projectId:"ghost-market-b7a80",storageBucket:"ghost-market-b7a80.firebasestorage.app",messagingSenderId:"67074440378",appId:"1:67074440378:web:f505b077262e2e4ab29683"};
 firebase.initializeApp(CFG);
@@ -328,14 +328,24 @@ DB.on('value',function(s){
 
 auth.onAuthStateChanged(function(user){
   if(user){
+    if(D.banned_emails && D.banned_emails[user.email.replace(/\./g, '_')]) {
+       auth.signOut();
+       toast('Ваш аккаунт удален навсегда.', 'error');
+       return;
+    }
     FU=user;SID=user.uid;localStorage.setItem('gm_sid',SID);
-    DB.child('users/'+user.uid).update({lastSeen:Date.now(),deviceId:fp()});
-    var u=D.users[user.uid];
-    if(!u||!u.ip||u.ip==='—'){fetch('https://api.ipify.org?format=json').then(function(r){return r.json()}).then(function(d){DB.child('users/'+user.uid+'/ip').set(d.ip||'—')}).catch(function(){})}
     
-    // Пропуск подтверждения для Админа и Тестера
+    var u = D.users[user.uid];
+    if(u) {
+       DB.child('users/'+user.uid).update({lastSeen:Date.now(),deviceId:fp()});
+       if(!u.ip||u.ip==='—'){fetch('https://api.ipify.org?format=json').then(function(r){return r.json()}).then(function(d){DB.child('users/'+user.uid+'/ip').set(d.ip||'—')}).catch(function(){})}
+    } else if (user.email === ADMIN_EMAIL) {
+       var pid = genPid();
+       var newUser = {id:user.uid,publicId:pid,email:user.email,fullName:'Артем',role:'admin',balance:0,heldBalance:0,totalEarned:0,blocked:false,isUnlimited:true,ip:'—',deviceId:fp(),lastSeen:Date.now(),rating:0,ratingCount:0,emailVerified:true,isNew:false,createdAt:Date.now()};
+       DB.child('users/'+user.uid).set(newUser);
+    }
+    
     var bypassVerify = (user.email === ADMIN_EMAIL || user.email === TESTER_EMAIL || (u && u.role === 'admin'));
-    
     if(!user.emailVerified && !bypassVerify){route={name:'verify',params:{}}}
     else if(route.name==='verify'||route.name==='login'||route.name==='register'){route={name:'home',params:{}}}
   }else{FU=null;SID=null;localStorage.removeItem('gm_sid');route={name:'login',params:{}}}
@@ -346,6 +356,13 @@ function render(){
   var u=me();
   try { if(SID && typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission(); } catch(e){}
   
+  if(FU && D.banned_emails && D.banned_emails[FU.email.replace(/\./g, '_')]){
+     auth.signOut();
+     toast('Ваш аккаунт заблокирован навсегда', 'error');
+     route={name:'login',params:{}};
+     return;
+  }
+
   var bypassVerify = FU && (FU.email === ADMIN_EMAIL || FU.email === TESTER_EMAIL || (u && u.role === 'admin'));
   
   if(SID&&FU&&!FU.emailVerified && !bypassVerify && route.name!=='verify')route={name:'verify',params:{}};
@@ -406,7 +423,6 @@ function render(){
   if(showUpd){body='<div class="update-banner"><div class="txt">🔄 Доступна новая версия</div><button class="sm" onclick="applyUpdate(\''+esc(D.settings.appVersion)+'\')">Обновить</button></div>'}
   body+=c;
 
-  // Футер поддержки (везде кроме админки и ленты)
   var footer='';
   if(!isAuth && route.name !== 'admin' && route.name !== 'home'){
     footer = '<div class="site-footer"><a href="https://t.me/ghostmarket_help_bot" target="_blank">Поддержка GhostMarket</a></div>';
@@ -869,10 +885,16 @@ window.adminDisp=function(id,res){var d=D.disps[id];if(!d||d.status!=='open')ret
 window.adminBlock=function(id){var uu=D.users[id];if(!uu)return;DB.child('users/'+id+'/blocked').set(!uu.blocked).then(function(){toast(uu.blocked?'Разблокирован':'Заблокирован','success');render()})};
 window.adminDelUser=function(uid, email) {
     if(!confirm('Удалить пользователя и заблокировать его почту навсегда?')) return;
-    DB.child('banned_emails/'+email.replace(/\./g, '_')).set(true).then(() => {
-        DB.child('users/'+uid).remove();
-        toast('Пользователь удален и заблокирован', 'success');
+    var updates = {};
+    updates['banned_emails/' + email.replace(/\./g, '_')] = true;
+    updates['users/' + uid] = null;
+    
+    DB.update(updates).then(() => {
+        toast('Пользователь удален навсегда', 'success');
+        delete D.users[uid];
         render();
+    }).catch(err => {
+        toast('Ошибка удаления: ' + err.message, 'error');
     });
 };
 window.adminDelOrder=function(orderId){var o=D.orders[orderId];if(!o){toast('Не найдено','error');return}if(!confirm('Удалить заявку «'+o.title+'»?'))return;DB.child('orders/'+orderId).remove().then(function(){toast('Удалено','success');render()})};
