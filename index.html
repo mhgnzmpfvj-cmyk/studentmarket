@@ -976,7 +976,10 @@ window.applyF=function(){var cat=document.getElementById('f-c').value;var mn=doc
 render();
 
 
- */
+/* ===== GHOST MARKET PATCH v2 =====
+   В вашем HTML найдите строку render(); в самом конце скрипта.
+   ВСЁ, что идёт после неё (старый блок (function(){ ... })(); ), удалите
+   и вставьте на это место этот файл целиком. Перед </script> ничего лишнего не оставляйте. */
 (function(){
 var ID_RE=/^[A-Za-z0-9_-]{1,64}$/;
 function tok(v){return /^[a-z_]{1,24}$/.test(String(v))?String(v):'unknown'}
