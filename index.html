@@ -975,11 +975,13 @@ window.applyF=function(){var cat=document.getElementById('f-c').value;var mn=doc
 
 render();
 
+
 (function(){
 var ID_RE=/^[A-Za-z0-9_-]{1,64}$/;
 function tok(v){return /^[a-z_]{1,24}$/.test(String(v))?String(v):'unknown'}
 function isAdm(){var u=me();return !!(u&&u.role==='admin')}
 
+/* ---------- 1. Безопасность вывода ---------- */
 var _esc=esc;
 esc=function(s){return _esc(s).replace(/&#39;/g,'&#8217;').replace(/\\/g,'&#8726;')};
 try{if(window.Notification)Notification.requestPermission=function(){return Promise.resolve(Notification.permission)}}catch(e){}
@@ -1010,6 +1012,7 @@ function clean(){
     var u=D.users[k];
     u.publicId=/^\d{1,12}$/.test(String(u.publicId))?String(u.publicId):'';
     if(u.avatar&&!chk('img','a'+k,u.avatar))u.avatar='';
+    if(u.tgId&&!/^-?\d{1,20}$/.test(String(u.tgId)))u.tgId='';
     u.balance=num(u.balance,-1e9,1e9);u.heldBalance=num(u.heldBalance,0,1e9);u.totalEarned=num(u.totalEarned,0,1e9);
     u.rating=num(u.rating,0,5);u.ratingCount=Math.floor(num(u.ratingCount,0,1e7));u.lastSeen=Number(u.lastSeen)||0;
     u.role=u.role==='admin'?'admin':'user';u.blocked=u.blocked===true;
@@ -1017,7 +1020,6 @@ function clean(){
   Object.keys(D.orders).forEach(function(k){
     var o=D.orders[k];o.status=tok(o.status);o.price=num(o.price,0,MAX_PRICE);
     o.commissionRate=num(o.commissionRate,0,.5);o.deadline=Number(o.deadline)||0;o.held=o.held===true;
-    o.resultSubmittedAt=Number(o.resultSubmittedAt)||0;
   });
   Object.keys(D.chats).forEach(function(k){var c=D.chats[k];c.lastAt=Number(c.lastAt)||0;c.respPrice=Number(c.respPrice)||0});
   Object.keys(D.txs).forEach(function(k){var x=D.txs[k];x.type=tok(x.type);x.amount=Number(x.amount)||0;x.createdAt=Number(x.createdAt)||0});
@@ -1041,21 +1043,380 @@ function clean(){
       if(!ID_RE.test(String(m.senderId)))m.senderId='';
       var at=m.attachment;
       if(at){
-        var good = (at.type==='image') ? chk('img',k,at.data) : chk('aud',k,at.data);
-        if(!good) delete m.attachment;
+        var good=at.type==='image'?chk('img',k,at.data):(at.type==='voice'||at.type==='circle')?chk('aud',k,at.data):chk('file',k,at.data);
+        if(!good)delete m.attachment;else{at.name=String(at.name||'file').slice(0,100);at.size=Number(at.size)||0}
       }
     });
   });
+  var s=D.settings;
+  if(s){if(typeof s.commissionRate!=='number'||s.commissionRate<0||s.commissionRate>.5)s.commissionRate=0.1;delete s.tgToken}
 }
 
-DB.on('value', function(s){
-  var v = s.val() || {};
-  D = {users: v.users||{}, orders: v.orders||{}, chats: v.chats||{}, msgs: v.msgs||{}, txs: v.txs||{}, deps: v.deps||{}, wds: v.wds||{}, disps: v.disps||{}, revs: v.revs||{}, notifs: v.notifs||{}, settings: v.settings||{}, banned_emails: v.banned_emails||{}};
-  try { clean(); } catch(e) { console.error('Clean error', e); }
-  render();
+/* ---------- 2. Подписка на данные: только после входа, без потери ввода ---------- */
+DB.off('value');
+var _child=DB.child.bind(DB);
+DB.child=function(p){var r=_child(p);if(/^users\/[A-Za-z0-9_-]+$/.test(p)){r.set=function(v){return r.transaction(function(x){return x===null?v:undefined})}}return r};
+var listening=false,loaded=false,lastKey='';
+function rk(){return route.name+JSON.stringify(route.params||{})}
+window.chatMsgsHtml=function(id){
+  var ms=Object.keys(D.msgs[id]||{}).map(function(k){return D.msgs[id][k]}).sort(function(a,b){return a.createdAt-b.createdAt});
+  return ms.length?ms.map(renderMsg).join(''):'<div class="empty" style="padding:18px">Нет сообщений</div>';
+};
+function softRender(){
+  var a=document.activeElement,busy=(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||(mediaRec&&mediaRec.state==='recording');
+  if(busy&&rk()===lastKey){
+    if(route.name==='chat'){
+      var m=document.getElementById('cmsgs'),c=D.chats[route.params.id];
+      if(m){var bottom=m.scrollHeight-m.scrollTop-m.clientHeight<80;m.innerHTML=chatMsgsHtml(route.params.id);if(bottom)m.scrollTop=m.scrollHeight}
+      if(c){
+        if(c.customerId===SID&&c.cU)DB.child('chats/'+c.id+'/cU').set(false);
+        if(c.executorId===SID&&c.eU)DB.child('chats/'+c.id+'/eU').set(false);
+      }
+    }
+    return;
+  }
+  var y=window.scrollY;render();window.scrollTo(0,y);
+}
+function onData(s){
+  var v=s.val()||{};
+  D={users:v.users||{},orders:v.orders||{},chats:v.chats||{},msgs:v.msgs||{},txs:v.txs||{},deps:v.deps||{},wds:v.wds||{},disps:v.disps||{},revs:v.revs||{},notifs:v.notifs||{},settings:v.settings||{},banned_emails:v.banned_emails||{}};
+  try{clean()}catch(e){console.error('clean',e)}
+  loaded=true;
+  var u=D.users[SID];
+  if(u&&u.blocked){alert('Аккаунт заблокирован администратором');auth.signOut();return}
+  autoDone();notifToast();softRender();
+}
+auth.onAuthStateChanged(function(u){
+  if(u&&!listening){listening=true;DB.on('value',onData,function(err){listening=false;toast('Нет доступа к данным: '+err.code,'error')})}
+  if(!u){DB.off('value',onData);listening=false;loaded=false;D={users:{},orders:{},chats:{},msgs:{},txs:{},deps:{},wds:{},disps:{},revs:{},notifs:{},settings:{},banned_emails:{}}}
 });
 
+var _render=render;
+render=function(){
+  var k=rk();if(k!==lastKey)pendingFile=null;
+  var authR=['login','register','verify','agreement'].indexOf(route.name)>=0;
+  if(SID&&!loaded&&!authR){document.getElementById('app').innerHTML='<div class="wrap" style="padding-top:30px"><div class="skeleton" style="height:40px;margin-bottom:20px;width:60%"></div><div class="skeleton sk-item"></div><div class="skeleton sk-item"></div><div class="skeleton sk-item"></div></div>';return}
+  _render();lastKey=k;decorate();
+};
+setInterval(function(){if(SID&&document.visibilityState==='visible')DB.child('users/'+SID+'/lastSeen').set(Date.now())},120000);
+
+var lastTyp=0;
+window.typingStart=function(chatId){
+  if(!SID||Date.now()-lastTyp<3000)return;lastTyp=Date.now();
+  var c=D.chats[chatId]||{},f=c.customerId===SID?'custTyping':'exTyping';
+  DB.child('chats/'+chatId+'/'+f).set(Date.now());
+  clearTimeout(typingTimer);typingTimer=setTimeout(function(){DB.child('chats/'+chatId+'/'+f).set(0)},5000);
+};
+
+/* ---------- 3. Деньги: эскроу, транзакции, защита от двойных кликов ---------- */
+function tx(userId,orderId,type,amount){var t=uid();DB.child('txs/'+t).set({id:t,userId:userId,orderId:orderId||null,type:type,amount:amount,createdAt:Date.now()})}
+function addBal(userId,d,earned,heldD){
+  return DB.child('users/'+userId).transaction(function(x){
+    if(!x)return x;
+    x.balance=+((x.balance||0)+d).toFixed(2);
+    if(earned)x.totalEarned=+((x.totalEarned||0)+earned).toFixed(2);
+    if(heldD)x.heldBalance=Math.max(0,+((x.heldBalance||0)+heldD).toFixed(2));
+    return x;
+  });
+}
+function claim(path,from,to){return DB.child(path).transaction(function(s){return s===from?to:undefined})}
+
+hold=function(userId,oid,amt){
+  var u=D.users[userId];if(!u)return Promise.resolve(false);
+  if(unl(u)){tx(userId,oid,'hold',-amt);return Promise.resolve(true)}
+  var ok=false;
+  return DB.child('users/'+userId).transaction(function(x){
+    ok=false;if(!x||(x.balance||0)<amt)return;
+    x.balance=+(x.balance-amt).toFixed(2);x.heldBalance=+((x.heldBalance||0)+amt).toFixed(2);ok=true;return x;
+  }).then(function(r){if(r.committed&&ok){tx(userId,oid,'hold',-amt);return true}return false});
+};
+payout=function(orderId){
+  var o=D.orders[orderId];if(!o||!o.executorId)return;
+  var c=D.users[o.customerId],e=D.users[o.executorId];if(!c||!e)return;
+  var pay=+(o.price*(1-o.commissionRate)).toFixed(2),com=+(o.price*o.commissionRate).toFixed(2);
+  if(!unl(c))addBal(c.id,0,0,-o.price);
+  if(!unl(e))addBal(e.id,pay,pay);
+  tx(e.id,orderId,'payout',pay);tx(c.id,orderId,'commission',-com);
+  notify(e.id,'payout','Заказ выполнен','Зачислено '+money(pay),'wallet');
+};
+refund=function(orderId){
+  var o=D.orders[orderId];if(!o||!o.held)return;
+  var u=D.users[o.customerId];if(!u)return;
+  if(!unl(u))addBal(u.id,o.price,0,-o.price);
+  tx(u.id,orderId,'refund',o.price);notify(u.id,'refund','Возврат','Возвращено '+money(o.price),'wallet');
+};
+function payNow(orderId){
+  var o=D.orders[orderId];if(!o)return Promise.resolve(false);
+  var c=D.users[o.customerId];
+  var p=(o.held||unl(c))?Promise.resolve(true):hold(o.customerId,orderId,o.price);
+  return p.then(function(ok){if(ok)payout(orderId);return ok});
+}
+
+window.doRespond=function(orderId){
+  var u=me(),o=D.orders[orderId];if(!u||!o||o.status!=='open'||o.customerId===SID)return;
+  var msg=document.getElementById('resp-msg').value.trim().slice(0,500),price=Math.round(Number(document.getElementById('resp-price').value))||o.price;
+  if(!msg)return toast('Напишите сообщение','error');
+  if(price<50||price>MAX_PRICE)return toast('Цена от 50 до '+MAX_PRICE,'error');
+  var dup=Object.keys(D.chats).some(function(k){var c=D.chats[k];return c.orderId===orderId&&c.executorId===SID});
+  if(dup)return toast('Вы уже откликались','error');
+  var chatId=uid(),mid=uid(),now=Date.now(),up={};
+  up['chats/'+chatId]={id:chatId,orderId:orderId,customerId:o.customerId,executorId:SID,lastAt:now,lastMsg:msg.slice(0,60),respPrice:price,cU:true};
+  up['msgs/'+chatId+'/'+mid]={id:mid,chatId:chatId,senderId:SID,body:msg,createdAt:now};
+  DB.update(up).then(function(){notify(o.customerId,'resp','Новый отклик',u.fullName+' откликнулся на «'+o.title+'»','myorders',SID);toast('Отправлено','success');render()});
+};
+window.chooseExec=function(orderId,execId){
+  var o=D.orders[orderId],cu=me();if(!o||!cu||o.customerId!==SID||o.status!=='open'||!ID_RE.test(execId))return;
+  var ch=Object.keys(D.chats).map(function(k){return D.chats[k]}).find(function(c){return c.orderId===orderId&&c.executorId===execId});
+  if(!ch)return;
+  var price=Math.min(MAX_PRICE,Math.max(10,Number(ch.respPrice)||o.price));
+  if(!confirm('Выбрать исполнителя за '+money(price)+'? Сумма будет заморожена на вашем балансе.'))return;
+  if(!unl(cu)&&(cu.balance||0)<price){toast('Недостаточно средств, пополните кошелёк','error');nav('wallet',{tab:'dep'});return}
+  DB.child('orders/'+orderId).transaction(function(x){
+    if(x&&x.status==='open'){x.status='taken';x.executorId=execId;x.price=price;x.updatedAt=Date.now();return x}
+  }).then(function(r){
+    if(!r.committed)return;
+    hold(SID,orderId,price).then(function(ok){
+      if(!ok){DB.child('orders/'+orderId).update({status:'open',executorId:null,price:o.price});toast('Не удалось заморозить средства','error');return}
+      DB.child('orders/'+orderId+'/held').set(true);
+      notify(execId,'chosen','Вас выбрали','По заявке «'+o.title+'»','myorders',SID);toast('Исполнитель выбран','success');
+    });
+  });
+};
+window.confirmDone=function(orderId){
+  var o=D.orders[orderId];if(!o||o.customerId!==SID||o.status!=='submitted')return;
+  if(!confirm('Подтвердить и выплатить '+money(o.price*(1-o.commissionRate))+' исполнителю?'))return;
+  claim('orders/'+orderId+'/status','submitted','done').then(function(r){
+    if(!r.committed)return;
+    DB.child('orders/'+orderId+'/updatedAt').set(Date.now());
+    payNow(orderId).then(function(ok){
+      if(ok)toast('Выплачено','success');
+      else{DB.child('orders/'+orderId+'/status').set('submitted');toast('Недостаточно средств на балансе','error')}
+    });
+  });
+};
+window.cancelOrder=function(orderId){
+  var o=D.orders[orderId];if(!o||o.customerId!==SID||(o.status!=='open'&&o.status!=='taken'))return;
+  if(!confirm('Отменить заявку?'))return;
+  DB.child('orders/'+orderId).transaction(function(x){
+    if(x&&(x.status==='open'||x.status==='taken')){x.status='cancelled';x.updatedAt=Date.now();return x}
+  }).then(function(r){
+    if(!r.committed)return;
+    refund(orderId);
+    if(o.executorId)notify(o.executorId,'cancel','Заявка отменена','«'+o.title+'»','myorders',SID);
+    toast('Отменено');render();
+  });
+};
+window.adminDisp=function(id,res){
+  var d=D.disps[id],o=d&&D.orders[d.orderId];if(!d||!o||d.status!=='open'||!isAdm())return;
+  claim('disps/'+id+'/status','open','resolved').then(function(r){
+    if(!r.committed)return;
+    DB.child('disps/'+id+'/resolution').set(res);
+    if(res==='refund'){refund(d.orderId);DB.child('orders/'+d.orderId+'/status').set('cancelled');toast('Решён')}
+    else payNow(d.orderId).then(function(ok){
+      if(ok){DB.child('orders/'+d.orderId+'/status').set('done');toast('Решён')}
+      else{DB.child('disps/'+id+'/status').set('open');toast('У заказчика недостаточно средств','error')}
+    });
+  });
+};
+window.adminDep=function(id,act){
+  var d=D.deps[id];if(!d||d.status!=='pending'||!isAdm())return;
+  claim('deps/'+id+'/status','pending',act==='ok'?'approved':'rejected').then(function(r){
+    if(!r.committed)return;
+    if(act==='ok'){addBal(d.userId,d.amount);tx(d.userId,null,'deposit',d.amount);notify(d.userId,'dep','Пополнение','Зачислено '+money(d.amount),'wallet')}
+    toast(act==='ok'?'Зачислено':'Отклонено');
+  });
+};
+window.adminWd=function(id,act){
+  var w=D.wds[id];if(!w||w.status!=='pending'||!isAdm())return;
+  claim('wds/'+id+'/status','pending',act==='ok'?'completed':'rejected').then(function(r){
+    if(!r.committed)return;
+    if(act==='ok')notify(w.userId,'wd','Вывод выполнен','Заявка на '+money(w.amount),'wallet');
+    else{addBal(w.userId,w.amount);tx(w.userId,null,'refund',w.amount)}
+    toast(act==='ok'?'Готово':'Возвращено');
+  });
+};
+window.doWd=function(){
+  var u=me();if(!u)return;
+  var amt=Number(document.getElementById('wd-a').value),svc=document.getElementById('wd-s').value,dst=document.getElementById('wd-d').value.trim();
+  var mw=(D.settings&&D.settings.minWithdraw)||300;
+  if(!amt||amt<mw)return toast('Минимум '+money(mw),'error');
+  if(dst.length<5)return toast('Укажите реквизиты','error');
+  var ok=false;
+  DB.child('users/'+SID).transaction(function(x){
+    ok=false;if(!x||(x.balance||0)<amt)return;x.balance=+(x.balance-amt).toFixed(2);ok=true;return x;
+  }).then(function(r){
+    if(!r.committed||!ok)return toast('Недостаточно средств','error');
+    var id=uid();
+    DB.child('wds/'+id).set({id:id,userId:SID,publicId:u.publicId,amount:amt,service:svc,dest:dst,status:'pending',createdAt:Date.now()});
+    tx(SID,null,'withdrawal',-amt);toast('Заявка создана');nav('wallet',{tab:'wd'});
+  });
+};
+function creditByPid(pid,amt){
+  var res=uByPid(String(pid));if(!res||!(amt>0)||!isAdm())return null;
+  addBal(res[0],amt);tx(res[0],null,'deposit',amt);notify(res[0],'credit','Баланс пополнен','Зачислено '+money(amt),'wallet');
+  return res[1];
+}
+window.adminCredit=function(){
+  var el=document.getElementById('mcr'),pid=document.getElementById('mc-i').value.trim(),amt=Number(document.getElementById('mc-a').value);
+  if(!pid){el.innerHTML='<div class="err">Введите ID</div>';return}
+  if(!(amt>0)){el.innerHTML='<div class="err">Введите сумму</div>';return}
+  var uu=creditByPid(pid,amt);
+  if(!uu){el.innerHTML='<div class="err">ID не найден</div>';return}
+  el.innerHTML='<div class="suc">✓ Зачислено '+money(amt)+' для <b>'+esc(uu.fullName)+'</b></div>';document.getElementById('mc-i').value='';
+};
+window.adminQuick=function(pid){
+  var res=uByPid(String(pid));if(!res){toast('Не найден','error');return}
+  var s=prompt('Зачислить '+res[1].fullName+'\nБаланс: '+money(res[1].balance||0)+'\n\nСумма:','300');if(s===null)return;
+  if(creditByPid(pid,Number(s))){toast('Зачислено','success')}
+};
+
+/* ---------- 5. Голосовые (Safari/iPhone пишет mp4, а не webm) ---------- */
+window.toggleVoice=function(){
+  var btn=document.getElementById('voice-btn');
+  if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){alert('Запись голоса не поддерживается этим браузером');return}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    mediaChunks=[];mediaRec=new MediaRecorder(stream);
+    mediaRec.ondataavailable=function(e){if(e.data.size)mediaChunks.push(e.data)};
+    mediaRec.onstop=function(){
+      stream.getTracks().forEach(function(t){t.stop()});
+      var type=(mediaRec.mimeType||'audio/webm').split(';')[0],blob=new Blob(mediaChunks,{type:type});
+      if(blob.size>1024*1024){toast('Слишком длинное','error');clearRec();return}
+      var r=new FileReader();
+      r.onload=function(){
+        pendingFile={type:'voice',name:'Голосовое',size:blob.size,data:r.result};
+        var s=document.getElementById('attach-slot');
+        if(s)s.innerHTML='<div class="attach-preview"><span>🎤 Голосовое · '+fmtSize(blob.size)+'</span><button type="button" class="dgr" onclick="cancelAttach()">×</button></div>';
+        clearRec();
+      };
+      r.readAsDataURL(blob);
+    };
+    mediaRec.start();btn.classList.add('rec');btn.textContent='■';recStart=Date.now();
+    recTimer=setInterval(function(){
+      var sec=Math.floor((Date.now()-recStart)/1000),s=document.getElementById('rec-slot');
+      if(s)s.innerHTML='<div class="rec-bar"><span>🔴 '+sec+' сек</span><button type="button" class="sm dgr" onclick="toggleVoice()">Стоп</button></div>';
+      if(sec>=30)toggleVoice();
+    },500);
+  }).catch(function(err){alert('Нет доступа к микрофону: '+err.message)});
+};
+
+/* ---------- 6. v2: интерфейс, баланс в шапке, иконки, автозавершение ---------- */
+var IC={
+home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+shield:'<path d="M12 3 4 6v6c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.2"/>',
+bell:'<path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16z"/><path d="M10 21h4"/>',
+moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'};
+function ic(n,s){s=s||22;return'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'}
+function fmtBal(u){return unl(u)?'∞':(Number(u.balance)||0).toLocaleString('ru-RU',{maximumFractionDigits:2})}
+
+var stl=document.createElement('style');stl.id='gm-v2';
+stl.textContent='body{background:radial-gradient(900px 420px at 50% -80px,rgba(255,214,10,.09),transparent 70%),var(--bg);background-attachment:fixed}'+
+'.hdr{background:rgba(22,22,31,.8);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px)}[data-theme="light"] .hdr{background:rgba(255,255,255,.82)}'+
+'.wrap{padding-bottom:120px}.chip{gap:8px}'+
+'.hbtn{position:relative;width:38px;height:38px;border-radius:12px;background:var(--c2);border:1px solid var(--b);color:var(--t);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}'+
+'.hbtn .b{position:absolute;top:-5px;right:-5px;background:var(--dn);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:flex;align-items:center;justify-content:center}'+
+'.bal-pill{display:flex;align-items:center;gap:7px;height:38px;padding:0 13px 0 10px;border-radius:12px;background:var(--c2);border:1px solid var(--b);color:var(--t);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;min-width:0}.bal-pill svg{color:var(--a);flex-shrink:0}.bal-pill span{overflow:hidden;text-overflow:ellipsis}'+
+'.chip .av{width:38px;height:38px;border-radius:12px;font-size:13px}'+
+'.bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 24px);max-width:520px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--b);border-radius:24px;padding:8px 6px;background:rgba(22,22,31,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 12px 32px rgba(0,0,0,.35);align-items:flex-end}[data-theme="light"] .bottom-nav{background:rgba(255,255,255,.92)}'+
+'.b-nav-item{flex:1;min-width:0;padding:4px 2px}.b-nav-item.on svg{filter:drop-shadow(0 0 6px rgba(255,214,10,.55))}.b-nav-item .b{right:calc(50% - 22px)}'+
+'.b-nav-item.plus{padding:0;color:var(--t2)}.b-nav-item.plus .pl{width:50px;height:50px;border-radius:17px;background:linear-gradient(135deg,var(--a),#ff9f0a);color:#000;display:flex;align-items:center;justify-content:center;margin-top:-24px;box-shadow:0 8px 22px rgba(255,214,10,.35);transition:transform .15s}.b-nav-item.plus:active .pl{transform:scale(.92)}'+
+'.item,.card{transition:transform .15s,border-color .15s,box-shadow .2s}@media(hover:hover){.item:hover{transform:translateY(-2px);border-color:rgba(255,214,10,.45);box-shadow:0 8px 24px rgba(0,0,0,.18)}}'+
+'button.full:not(.sec):not(.dgr):not(.ok){background:linear-gradient(135deg,var(--a),#ff9f0a)}button svg{vertical-align:-4px;margin-right:4px}'+
+'input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(255,214,10,.15)}'+
+'.wrap>.card[style*="100vh"]{height:calc(100dvh - 210px)!important;min-height:380px}'+
+'.gm-hero{border:1px solid var(--b);border-radius:20px;padding:20px 18px;margin-bottom:16px;background:linear-gradient(135deg,rgba(255,214,10,.13),rgba(91,140,255,.09))}.gm-hero h2{font-size:21px;font-weight:800;letter-spacing:-.4px;margin-bottom:6px}.gm-hero p{color:var(--t2);font-size:13px;margin-bottom:14px}'+
+'.gm-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.gm-steps div{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:10px 6px;text-align:center;font-size:11px;color:var(--t2);line-height:1.3}.gm-steps b{display:flex;width:26px;height:26px;margin:0 auto 6px;border-radius:50%;background:var(--a);color:#000;align-items:center;justify-content:center;font-size:13px}'+
+'.gm-trust{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--t2)}.gm-trust span{display:flex;align-items:center;gap:5px}.gm-trust svg{color:var(--ok);margin:0}'+
+'.gm-bal{border:1px solid var(--b);border-radius:20px;padding:18px;margin-bottom:12px;background:linear-gradient(135deg,var(--c2),var(--c))}.gm-bal .v{font-size:32px;font-weight:800;letter-spacing:-1px;margin:2px 0 12px}.gm-bal .r{display:grid;grid-template-columns:1fr 1fr;gap:8px}'+
+'.gm-feat{margin-top:16px;display:grid;gap:8px}.gm-feat div{display:flex;gap:10px;align-items:center;background:var(--c);border:1px solid var(--b);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--t2)}.gm-feat svg{color:var(--a);flex-shrink:0;margin:0}'+
+'.tst{border-radius:14px}';
+document.head.appendChild(stl);
+
+function navItem(r,label,icon,badge){return'<div class="b-nav-item'+(route.name===r?' on':'')+'" onclick="nav(\''+r+'\')">'+ic(icon,22)+(badge?'<span class="b">'+badge+'</span>':'')+'<span>'+label+'</span></div>'}
+function decorate(){
+  var u=me(),slot=document.getElementById('attach-slot');
+  if(slot&&pendingFile&&!slot.innerHTML)slot.innerHTML='<div class="attach-preview"><span>📎 '+esc(pendingFile.name)+' · '+fmtSize(pendingFile.size)+'</span><button type="button" class="dgr" onclick="cancelAttach()">×</button></div>';
+  var chip=document.querySelector('.chip'),nv=document.querySelector('.bottom-nav');
+  if(!u)return;
+  if(chip){var n=unreadNotif();chip.innerHTML='<div class="bal-pill" onclick="nav(\'wallet\')" title="Кошелёк">'+ic('wallet',18)+'<span>'+fmtBal(u)+' ₽</span></div><div class="hbtn" onclick="nav(\'notifs\')" title="Уведомления">'+ic('bell',19)+(n?'<span class="b">'+(n>99?'99+':n)+'</span>':'')+'</div><div class="av" style="'+getAvStyle(u)+'" onclick="nav(\'profile\')">'+(u.avatar?'':esc(ini(u.fullName)))+'</div>'}
+  if(nv){
+    var unread=0,nnew=0;
+    Object.keys(D.chats).forEach(function(k){var x=D.chats[k];if((x.customerId===SID&&x.cU)||(x.executorId===SID&&x.eU))unread++});
+    if(isAdm())Object.keys(D.users).forEach(function(k){if(D.users[k].isNew)nnew++});
+    nv.innerHTML=navItem('home','Лента','home')+navItem('chats','Чаты','chat',unread)+'<div class="b-nav-item plus" onclick="nav(\'create\')"><div class="pl">'+ic('plus',26)+'</div><span>Создать</span></div>'+navItem('myorders','Заказы','briefcase')+(isAdm()?navItem('admin','Админ','shield',nnew):'')+navItem('profile','Профиль','user');
+  }
+}
+
+var _pgHome=pgHome;
+pgHome=function(){
+  var open=0;Object.keys(D.orders).forEach(function(k){if(D.orders[k].status==='open')open++});
+  return'<div class="gm-hero"><h2>Учебные задания — быстро и безопасно</h2><p>Опубликуйте заявку или берите заказы студентов. Деньги замораживаются и уходят исполнителю только после вашего подтверждения.</p><div class="gm-steps"><div><b>1</b>Создайте заявку</div><div><b>2</b>Выберите исполнителя</div><div><b>3</b>Подтвердите результат</div></div><button class="full" onclick="nav(\''+(SID?'create':'register')+'\')">'+(SID?'Создать заявку':'Начать')+'</button><div class="gm-trust"><span>'+ic('shield',15)+'Безопасная сделка</span><span>'+ic('chat',15)+'Чат внутри платформы</span><span>'+ic('briefcase',15)+'Открытых заявок: '+open+'</span></div></div>'+_pgHome();
+};
+var _pgProfile=pgProfile;
+pgProfile=function(p){
+  var h=_pgProfile(p),u=me();
+  if(!u||(p.uid&&p.uid!==SID))return h;
+  var lt=localStorage.getItem('gm_theme')==='light';
+  var bal='<div class="gm-bal"><div class="hint" style="margin:0">Баланс</div><div class="v">'+fmtBal(u)+' ₽</div>'+(unl(u)?'':'<div class="hint" style="margin:-6px 0 12px">В сделках: '+money(u.heldBalance||0)+'</div>')+'<div class="r"><button onclick="nav(\'wallet\',{tab:\'dep\'})">Пополнить</button><button class="sec" onclick="nav(\'wallet\',{tab:\'wd\'})">Вывести</button></div><button class="sec full" style="margin-top:8px" onclick="nav(\'wallet\')">История операций</button></div>';
+  var set='<div class="card"><h3>Настройки</h3><button class="sec full" onclick="toggleTheme()">'+ic(lt?'moon':'sun',18)+(lt?'Тёмная тема':'Светлая тема')+'</button><button class="sec full" style="margin-top:8px" onclick="logout()">'+ic('logout',18)+'Выйти</button></div>';
+  return bal+h+set;
+};
+var feat='<div class="gm-feat"><div>'+ic('shield',20)+'Деньги заморожены до вашего подтверждения</div><div>'+ic('chat',20)+'Общение и файлы — внутри платформы</div><div>'+ic('briefcase',20)+'Рейтинги и отзывы исполнителей</div></div>';
+var _pgLogin=pgLogin;pgLogin=function(){return _pgLogin().slice(0,-12)+feat+'</div></div>'};
+var _pgReg=pgReg;pgReg=function(){return _pgReg().slice(0,-12)+feat+'</div></div>'};
+
+/* автозавершение через 3 дня: один раз, через транзакцию (раньше платило каждый клиент) */
+var autoTried={};
+function autoDone(){
+  var now=Date.now();if(!D.users[SID])return;
+  Object.keys(D.orders).forEach(function(k){
+    var o=D.orders[k];
+    if(o.status!=='submitted'||!o.resultSubmittedAt||now-o.resultSubmittedAt<3*864e5||autoTried[k])return;
+    if(o.customerId!==SID&&o.executorId!==SID&&!isAdm())return;
+    autoTried[k]=1;
+    claim('orders/'+k+'/status','submitted','done').then(function(r){
+      if(!r.committed)return;
+      DB.child('orders/'+k+'/updatedAt').set(now);
+      payNow(k).then(function(ok){
+        if(!ok){DB.child('orders/'+k+'/status').set('submitted');return}
+        notify(o.customerId,'auto_done','Заказ автозавершён','Прошло 3 дня, средства переведены исполнителю.','myorders');
+        notify(o.executorId,'auto_done','Заказ автозавершён','Заказчик не ответил, средства зачислены вам.','myorders');
+      });
+    });
+  });
+}
+var lastN=-1;
+function notifToast(){var n=unreadNotif();if(lastN>=0&&n>lastN)toast('Новое уведомление','success');lastN=n}
+
+/* один отзыв на заказ, рейтинг считается транзакцией */
+window.submitReview=function(orderId,toId){
+  var o=D.orders[orderId];if(!o||o.status!=='done')return;
+  var okTo=(o.customerId===SID&&toId===o.executorId)||(o.executorId===SID&&toId===o.customerId);if(!okTo)return;
+  var el=document.getElementById('rev-stars'),stars=Math.min(5,Math.max(1,parseInt(el&&el.dataset.val)||5)),text=(document.getElementById('rev-text').value||'').trim().slice(0,500),id=orderId+'_'+SID;
+  DB.child('revs/'+id).transaction(function(x){if(x)return;return{id:id,orderId:orderId,fromId:SID,toId:toId,stars:stars,text:text,createdAt:Date.now()}}).then(function(r){
+    if(!r.committed)return toast('Отзыв уже оставлен','error');
+    DB.child('users/'+toId).transaction(function(x){if(!x)return x;var n=x.ratingCount||0;x.rating=+((((x.rating||0)*n)+stars)/(n+1)).toFixed(2);x.ratingCount=n+1;return x});
+    toast('Спасибо за отзыв!','success');render();
+  });
+};
+
+/* заявка: баланс, срок до конца дня, комиссия 0% допустима */
+window.doCreate=function(e){
+  e.preventDefault();var fd=new FormData(e.target),u=me();if(!u)return;
+  if(u.blocked)return toast('Ваш аккаунт заблокирован','error');
+  var er=document.getElementById('cerr'),price=Math.round(Number(fd.get('price'))),dl=new Date(fd.get('deadline')+'T23:59:59').getTime();
+  if(!(price>=50&&price<=MAX_PRICE)){er.innerHTML='<div class="err">Сумма от 50 до '+MAX_PRICE+' ₽</div>';return}
+  if(!(dl>Date.now())){er.innerHTML='<div class="err">Срок должен быть в будущем</div>';return}
+  if(!unl(u)&&(u.balance||0)<price){er.innerHTML='<div class="err">Недостаточно средств: нужно '+money(price)+'. <a onclick="nav(\'wallet\',{tab:\'dep\'})">Пополнить</a></div>';return}
+  var rate=(D.settings&&typeof D.settings.commissionRate==='number')?D.settings.commissionRate:0.1,id=uid();
+  DB.child('orders/'+id).set({id:id,customerId:u.id,executorId:null,title:fd.get('title').trim(),category:fd.get('category'),description:fd.get('description').trim(),deadline:dl,price:price,commissionRate:rate,held:false,status:'open',resultText:null,createdAt:Date.now(),updatedAt:Date.now()}).then(function(){toast('Заявка создана','success');nav('order',{id:id})});
+};
+
 })();
-</script>
-</body>
-</html>
